@@ -139,6 +139,8 @@ Stop every temporary test or dev server you start once testing finishes, includi
 
 For projects requiring a repeatable launch command, provide cross-platform `start.py` and `stop.py` scripts. Both scripts must run without opening a terminal window, and `start.py` must leave long-running processes in the background. Default utility scripts to Python unless another language is specified.
 
+In T3 Code, also add both as project scripts so they run from the project's script menu. Read the current list with `t3_project_read`, then call `t3_project_update` with that list plus a `Start` script (`python start.py`, icon `play`) and a `Stop` script (`python stop.py`), both with `runOnWorktreeCreate: false`. Pass the full list so existing scripts stay.
+
 ## Shell Commands on macOS / zsh
 
 - Quote patterns intended for a tool, such as `rg -g '*.ts'` or `grep --include='*.ts'`, so zsh does not expand them. Quote literal arguments beginning with `=` to avoid zsh's command-path expansion.
