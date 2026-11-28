@@ -4,6 +4,7 @@ Build complex things as simple as possible. Understand the real constraint, then
 
 ## General Coding Preferences
 
+- Before you build something new (an app, tool, library, script or feature), search GitHub and the package registries for an existing project that does the job. Use it, contribute to it, or fork it. Build your own only when none fits, and tell the user which candidates you rejected and why.
 - Build every app for any user. Machine names, hosts, paths and accounts come from that user's own configuration, such as an SSH alias resolved through their `~/.ssh/config`. Another person's setup then works with the same code, tool names and schemas.
 - Treat each user correction as a general rule. Search the whole codebase for every place it covers and fix them all in the same change.
 - Type safety is useful; lean on it.
