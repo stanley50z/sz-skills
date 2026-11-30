@@ -11,7 +11,7 @@ Skills get installed into:
 
 Global instruction files live under `global/`:
 
-- `global/AGENTS.md` links to `~/.codex/AGENTS.md`.
+- `global/AGENTS.md` links to `~/.codex/AGENTS.md`, `~/.pi/agent/AGENTS.md`, `~/.config/opencode/AGENTS.md` and `~/.gemini/AGENTS.md` (Antigravity).
 - `global/CLAUDE.md` links to `~/.claude/CLAUDE.md` and imports the global Agents file.
 
 ## Repo Model

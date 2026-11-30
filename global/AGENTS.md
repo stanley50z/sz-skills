@@ -82,7 +82,7 @@ Link every outside reference you mention: repositories, products, news, docs, is
 
 ## Global Agent Instructions
 
-`~/sz-skills` is the source of truth for these global instructions and for global skills. Edit `~/sz-skills/global/AGENTS.md` (or `global/CLAUDE.md`), then run `python setup.py` there to regenerate the installed copies. Never edit `~/.pi/agent/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md`, or `~/.claude/CLAUDE.md` directly; `setup.py` overwrites them.
+`~/sz-skills` is the source of truth for these global instructions and for global skills. Edit `~/sz-skills/global/AGENTS.md` (or `global/CLAUDE.md`), then run `python setup.py` there to regenerate the installed copies. Never edit `~/.pi/agent/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md`, `~/.gemini/AGENTS.md`, or `~/.claude/CLAUDE.md` directly; `setup.py` overwrites them.
 
 ## Loading Skills
 
@@ -182,6 +182,8 @@ WHEN THE USER MAKES A DECISION THAT OVERRIDES A PREVIOUS DECISION, REVISIT AND R
 Keep changes within the user's requested scope. Commit, push, deploy or publish only when the current request asks for it. Permission given earlier in the thread covers only what it named.
 
 Before a long process, such as a batch or paid API run, a large edit or a long verification, state its scope clearly and explicitly: what you will run or change, on which inputs, what you will leave out, and roughly how long it takes or what it costs. Ask the user to agree, and start only after they do.
+
+When a test needs the user to watch or handle something, say what to do and what they should see, then wait until they say they're ready. Make each change stay in place until they report back; never run it on a countdown. Before you change a device the user is using, tell them what it will show while the change happens.
 
 ## Installing Dependencies
 

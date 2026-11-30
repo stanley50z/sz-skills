@@ -96,6 +96,7 @@ GLOBAL_INSTRUCTION_LINKS = [
     (GLOBAL_DIR / "AGENTS.md", HOME / ".codex" / "AGENTS.md"),
     (GLOBAL_DIR / "AGENTS.md", HOME / ".pi" / "agent" / "AGENTS.md"),
     (GLOBAL_DIR / "AGENTS.md", HOME / ".config" / "opencode" / "AGENTS.md"),
+    (GLOBAL_DIR / "AGENTS.md", HOME / ".gemini" / "AGENTS.md"),  # Antigravity
     (GLOBAL_DIR / "CLAUDE.md", HOME / ".claude" / "CLAUDE.md"),
 ]
 
