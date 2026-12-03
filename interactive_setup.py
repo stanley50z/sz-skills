@@ -13,6 +13,8 @@ import sys
 from pathlib import Path
 
 from setup import (
+    ANTIGRAVITY_SKILLS_CONFIG,
+    ANTIGRAVITY_SKILLS_ENTRY,
     GLOBAL_INSTRUCTION_LINKS,
     SKILLS_DIR,
     TARGET_ROOTS,
@@ -21,6 +23,7 @@ from setup import (
     _red,
     _yellow,
     discover_skills,
+    install_antigravity_skills_config,
     install_global_instructions,
     install_plugin_hooks,
     install_skills,
@@ -117,6 +120,8 @@ def main() -> int:
     remove_retired_skills()
     installed_skills = install_selected_skills(selected)
     remove_from_former_roots(skills)
+    if install_antigravity_skills_config():
+        print(f"  {_green(f'{ANTIGRAVITY_SKILLS_CONFIG} += {ANTIGRAVITY_SKILLS_ENTRY}')}")
 
     print(f"\n{_cyan('Installing global instructions')}")
     github_username = resolve_github_username()

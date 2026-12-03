@@ -88,6 +88,8 @@ Link every outside reference you mention: repositories, products, news, docs, is
 
 When an instruction says to load or use a named skill, call the harness's native skill tool if it has one; otherwise read that skill's `SKILL.md` from the location the harness lists. A skill marked `disable-model-invocation: true` runs only when the user names it; never load it on your own or from another skill.
 
+Load the `unslop` skill before your first reply and apply it to every reply and document you write for the user.
+
 Keep Claude Code's retired `superpowers` plugin and duplicate `frontend-design` plugin disabled. Use the repo-installed Anthropic `frontend-design` skill.
 
 ## Question Dialogs and Hidden Text

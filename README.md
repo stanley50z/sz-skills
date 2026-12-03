@@ -94,6 +94,8 @@ Both setup scripts install skills into these coding harness skill directories:
 - `~/.claude/skills/` — Claude Code
 - `~/.agents/skills/` — OpenAI Codex, Opencode, and Pi coding agent
 
+Antigravity has no skills root of its own here. The setup scripts add `~/.agents/skills` to the `entries` list in `~/.gemini/config/skills.json`, its global skills config, and keep any other entries. Linking skills into `~/.gemini/config/skills/` instead left them out of Antigravity's skill list.
+
 The Claude Code target uses junctions (Windows) or symlinks (macOS/Linux) into this repo. The Agents target uses real copied directories, because Codex names a skill `sz-skills:<skill>` when its folder resolves into this repo. Codex ([skill locations](https://learn.chatgpt.com/docs/build-skills)) and Opencode ([skill locations](https://opencode.ai/docs/skills)) both read `~/.agents/skills`, so they need no root of their own. Opencode also reads `~/.claude/skills`; its `~/.agents/skills` copy registers later and wins.
 
 The script creates those directories if they do not exist yet. For each skill in this repo, it adds the skill if missing and replaces the target only when a skill with the same name already exists. Retired repo-managed skill names are removed; unrelated skills in those directories are left alone. The script also removes repo-managed skills from `~/.codex/skills` and `~/.config/opencode/skills`, where older versions installed them.

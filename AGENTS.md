@@ -6,6 +6,7 @@ Skills get installed into:
 
 - `~/.claude/skills/` — Claude Code (linked)
 - `~/.agents/skills/` — OpenAI Codex, Opencode, and Pi coding agent (copied)
+- Antigravity reads the `~/.agents/skills/` copies through an entry in `~/.gemini/config/skills.json`
 
 `setup.py` auto-discovers every directory under `skills/` that contains a `SKILL.md` file, then installs those skills into the harness directories. Do not add skills anywhere else in this repo.
 
@@ -109,6 +110,7 @@ After adding or reclassifying a skill:
 6. Verify the skill appears in:
    - `~/.claude/skills/` — Claude Code
    - `~/.agents/skills/` — OpenAI Codex, Opencode, and Pi coding agent
+   - `~/.gemini/config/skills.json` lists `~/.agents/skills` — Antigravity
 
 ## Common Mistakes To Avoid
 

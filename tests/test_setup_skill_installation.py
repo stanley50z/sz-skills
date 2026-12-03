@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -117,6 +118,34 @@ class SkillInstallationTests(unittest.TestCase):
             for root in target_roots:
                 self.assertFalse((root / "old-skill").exists())
             self.assertTrue(unrelated.exists())
+
+    def test_antigravity_skills_config_adds_agents_root_once_and_keeps_entries(self):
+        with tempfile.TemporaryDirectory() as home_tmp:
+            config_path = Path(home_tmp) / ".gemini" / "config" / "skills.json"
+            config_path.parent.mkdir(parents=True)
+            config_path.write_text(
+                json.dumps({"entries": [{"path": "~/team-skills", "exclude": ["old-.*"]}], "inherits": []}),
+                encoding="utf-8",
+            )
+
+            self.assertTrue(setup.install_antigravity_skills_config(config_path))
+            self.assertFalse(setup.install_antigravity_skills_config(config_path))
+
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            self.assertEqual(
+                config["entries"],
+                [{"path": "~/team-skills", "exclude": ["old-.*"]}, {"path": "~/.agents/skills"}],
+            )
+            self.assertEqual(config["inherits"], [])
+
+    def test_antigravity_skills_config_creates_missing_file(self):
+        with tempfile.TemporaryDirectory() as home_tmp:
+            config_path = Path(home_tmp) / ".gemini" / "config" / "skills.json"
+
+            self.assertTrue(setup.install_antigravity_skills_config(config_path))
+
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            self.assertEqual(config, {"entries": [{"path": "~/.agents/skills"}]})
 
 
 if __name__ == "__main__":

@@ -72,11 +72,17 @@ RETIRED_SKILLS = [
 ]
 
 # Directories where coding harnesses look for skills. Codex, Opencode and Pi all
-# read ~/.agents/skills; Claude Code reads only ~/.claude/skills.
+# read ~/.agents/skills; Claude Code reads only ~/.claude/skills. Antigravity
+# reads ~/.agents/skills through an entry in ANTIGRAVITY_SKILLS_CONFIG.
 TARGET_ROOTS = [
     HOME / ".claude" / "skills",    # Claude Code
     HOME / ".agents" / "skills",     # OpenAI Codex, Opencode, Pi coding agent
 ]
+
+# Antigravity's global skills.json. It found no skills linked into
+# ~/.gemini/config/skills, so setup.py points it at the ~/.agents/skills copies.
+ANTIGRAVITY_SKILLS_CONFIG = HOME / ".gemini" / "config" / "skills.json"
+ANTIGRAVITY_SKILLS_ENTRY = "~/.agents/skills"
 
 # Codex names a skill sz-skills:<skill> when its folder resolves into this repo,
 # so ~/.agents/skills gets real copies instead of links.
@@ -425,6 +431,23 @@ def install_skills(
     return installed
 
 
+# Called by setup.py and interactive_setup.py after install_skills; returns True when
+# it wrote the file. Other entries and keys in skills.json stay as they are.
+def install_antigravity_skills_config(
+    config_path: Path = ANTIGRAVITY_SKILLS_CONFIG,
+    entry_path: str = ANTIGRAVITY_SKILLS_ENTRY,
+) -> bool:
+    """Register the copied skills root in Antigravity's global skills.json."""
+    config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
+    entries = config.setdefault("entries", [])
+    if any(entry.get("path") == entry_path for entry in entries):
+        return False
+    entries.append({"path": entry_path})
+    config_path.parent.mkdir(parents=True, exist_ok=True)
+    config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+    return True
+
+
 def remove_retired_skills(
     retired_skills: list[str] | None = None,
     *,
@@ -548,6 +571,11 @@ def main(argv: list[str] | None = None):
 
     install_skills(skills)
     remove_from_former_roots(skills)
+    try:
+        if install_antigravity_skills_config():
+            print(f"  {_green(f'{ANTIGRAVITY_SKILLS_CONFIG} += {ANTIGRAVITY_SKILLS_ENTRY}')}")
+    except Exception as e:
+        print(f"  {_red(f'FAILED: {ANTIGRAVITY_SKILLS_CONFIG} — {e}')}")
 
     print(f"\n{_cyan('Installing global instructions')}")
     github_username = resolve_github_username(args.github_username)
