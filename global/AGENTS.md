@@ -96,6 +96,8 @@ Keep Claude Code's retired `superpowers` plugin and duplicate `frontend-design` 
 
 Give context in plain text before asking a question. Say what the thing is, where it comes from and what each answer changes, in words a reader of that message alone can follow. Do the same for any internal term or item you bring up.
 
+Index every question you ask so the user can answer by number: top-level questions `1`, `2`, `3`; sub-questions `1.1`, `1.2` or `1.a`, `1.b`. Keep those indexes when you restate or follow up on a question.
+
 When you ask the user several questions and a reply does not answer each one plainly, because it skips one, answers something else, or could mean more than one thing, do not guess. Reply with your reading instead: list each question with the answer you took from the reply, mark any still unanswered, and wait for the user to confirm before you act on them.
 
 ## Checking Facts
