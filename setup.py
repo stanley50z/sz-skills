@@ -80,9 +80,11 @@ TARGET_ROOTS = [
 ]
 
 # Antigravity's global skills.json. It found no skills linked into
-# ~/.gemini/config/skills, so setup.py points it at the ~/.agents/skills copies.
+# ~/.gemini/config/skills, so setup.py points it at the ~/.agents/skills copies
+# using an absolute path because Antigravity does not expand ~ in manifests.
 ANTIGRAVITY_SKILLS_CONFIG = HOME / ".gemini" / "config" / "skills.json"
-ANTIGRAVITY_SKILLS_ENTRY = "~/.agents/skills"
+LEGACY_ANTIGRAVITY_SKILLS_ENTRY = "~/.agents/skills"
+ANTIGRAVITY_SKILLS_ENTRY = str(HOME / ".agents" / "skills")
 
 # Codex names a skill sz-skills:<skill> when its folder resolves into this repo,
 # so ~/.agents/skills gets real copies instead of links.
@@ -432,17 +434,44 @@ def install_skills(
 
 
 # Called by setup.py and interactive_setup.py after install_skills; returns True when
-# it wrote the file. Other entries and keys in skills.json stay as they are.
+# it wrote the file. Expands ~ to an absolute path, upgrades any legacy ~/.agents/skills
+# entry in place, and leaves other entries and keys in skills.json as they are.
 def install_antigravity_skills_config(
     config_path: Path = ANTIGRAVITY_SKILLS_CONFIG,
-    entry_path: str = ANTIGRAVITY_SKILLS_ENTRY,
+    entry_path: str | Path = ANTIGRAVITY_SKILLS_ENTRY,
 ) -> bool:
     """Register the copied skills root in Antigravity's global skills.json."""
+    resolved_entry = str(Path(entry_path).expanduser())
     config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
     entries = config.setdefault("entries", [])
-    if any(entry.get("path") == entry_path for entry in entries):
+
+    updated_entries = []
+    has_entry = False
+    changed = False
+    for entry in entries:
+        path_value = entry.get("path")
+        if path_value == resolved_entry:
+            if not has_entry:
+                updated_entries.append(entry)
+                has_entry = True
+            else:
+                changed = True
+        elif path_value == LEGACY_ANTIGRAVITY_SKILLS_ENTRY:
+            changed = True
+            if not has_entry:
+                updated_entries.append({**entry, "path": resolved_entry})
+                has_entry = True
+        else:
+            updated_entries.append(entry)
+
+    if not has_entry:
+        updated_entries.append({"path": resolved_entry})
+        changed = True
+
+    if not changed:
         return False
-    entries.append({"path": entry_path})
+
+    config["entries"] = updated_entries
     config_path.parent.mkdir(parents=True, exist_ok=True)
     config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     return True

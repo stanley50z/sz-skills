@@ -124,9 +124,13 @@ class SkillInstallationTests(unittest.TestCase):
             config_path = Path(home_tmp) / ".gemini" / "config" / "skills.json"
             config_path.parent.mkdir(parents=True)
             config_path.write_text(
-                json.dumps({"entries": [{"path": "~/team-skills", "exclude": ["old-.*"]}], "inherits": []}),
+                json.dumps({"entries": [{"path": "/team-skills", "exclude": ["old-.*"]}], "inherits": []}),
                 encoding="utf-8",
             )
+
+            expected = str(setup.HOME / ".agents" / "skills")
+            self.assertTrue(Path(setup.ANTIGRAVITY_SKILLS_ENTRY).is_absolute())
+            self.assertEqual(setup.ANTIGRAVITY_SKILLS_ENTRY, expected)
 
             self.assertTrue(setup.install_antigravity_skills_config(config_path))
             self.assertFalse(setup.install_antigravity_skills_config(config_path))
@@ -134,7 +138,7 @@ class SkillInstallationTests(unittest.TestCase):
             config = json.loads(config_path.read_text(encoding="utf-8"))
             self.assertEqual(
                 config["entries"],
-                [{"path": "~/team-skills", "exclude": ["old-.*"]}, {"path": "~/.agents/skills"}],
+                [{"path": "/team-skills", "exclude": ["old-.*"]}, {"path": expected}],
             )
             self.assertEqual(config["inherits"], [])
 
@@ -145,7 +149,30 @@ class SkillInstallationTests(unittest.TestCase):
             self.assertTrue(setup.install_antigravity_skills_config(config_path))
 
             config = json.loads(config_path.read_text(encoding="utf-8"))
-            self.assertEqual(config, {"entries": [{"path": "~/.agents/skills"}]})
+            self.assertEqual(config, {"entries": [{"path": str(setup.HOME / ".agents" / "skills")}]})
+
+    def test_antigravity_skills_config_replaces_legacy_tilde_entry_and_deduplicates(self):
+        with tempfile.TemporaryDirectory() as home_tmp:
+            config_path = Path(home_tmp) / ".gemini" / "config" / "skills.json"
+            config_path.parent.mkdir(parents=True)
+            expected = str(setup.HOME / ".agents" / "skills")
+            config_path.write_text(
+                json.dumps(
+                    {
+                        "entries": [
+                            {"path": "~/.agents/skills", "exclude": ["draft"]},
+                            {"path": expected},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            self.assertTrue(setup.install_antigravity_skills_config(config_path))
+            self.assertFalse(setup.install_antigravity_skills_config(config_path))
+
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            self.assertEqual(config, {"entries": [{"path": expected, "exclude": ["draft"]}]})
 
 
 if __name__ == "__main__":
