@@ -8,6 +8,8 @@ Blocks (exit 2, reason on stderr, which Claude Code shows to the model):
 - bash heredocs (`python - <<'PY'`) in the PowerShell tool
 - PowerShell cmdlets (`Get-ChildItem ...`) at the start of a Bash command
 Any other input, including malformed input, is allowed (exit 0).
+
+Rewrites Bash commands that contain `\\\\` so they reach Git Bash intact; see keep_backslashes.
 """
 
 from __future__ import annotations
@@ -26,6 +28,8 @@ CMDLET = re.compile(
     r"|Format|Measure|Sort|Group|Import|Export|ConvertTo|ConvertFrom|Add|Clear|Join|Split|Resolve"
     r"|Rename)-[A-Z][A-Za-z]+)\b"
 )
+LONG_COMMAND = 9000
+PADDING_NOTE = "keeps backslashes: anthropics/claude-code#110308"
 
 
 def bash_cmdlet(command: str) -> str | None:
@@ -67,12 +71,27 @@ def check(tool_name: str, command: str) -> str | None:
     return None
 
 
+def keep_backslashes(command: str) -> str:
+    r"""Lengthen a Bash command containing `\\` so Claude Code for Windows delivers it unchanged.
+
+    Claude Code passes short commands to Git Bash as a `-c` argument, which turns each `\\` into `\`
+    (https://github.com/anthropics/claude-code/issues/110308). It sends commands over about 8 KB
+    another way that keeps them, so a trailing comment pads short ones to LONG_COMMAND. Doubling
+    the backslashes instead would corrupt long commands, and the switch point varies by command.
+    """
+    if "\\\\" not in command or len(command) >= LONG_COMMAND:
+        return command
+    return f"{command}\n#{PADDING_NOTE.rjust(LONG_COMMAND - len(command) - 2)}"
+
+
 def main() -> int:
-    """Read one PreToolUse event and return Claude's blocking exit code when needed."""
+    """Read one PreToolUse event, then block its command, print a rewritten one, or allow it."""
     try:
-        payload = json.loads(sys.stdin.read() or "{}")
+        # Claude Code sends UTF-8, which is not Python's default stdin encoding on Windows.
+        payload = json.loads(sys.stdin.buffer.read() or b"{}")
         tool_name = payload.get("tool_name") or ""
-        command = (payload.get("tool_input") or {}).get("command") or ""
+        tool_input = payload.get("tool_input") or {}
+        command = tool_input.get("command") or ""
     except (ValueError, AttributeError):
         return 0
     if not isinstance(command, str):
@@ -82,6 +101,11 @@ def main() -> int:
         logging.warning("%s: %s", tool_name, reason)
         print(reason, file=sys.stderr)
         return 2
+    if tool_name == "Bash" and (sent := keep_backslashes(command)) != command:
+        # No permissionDecision, so the user's normal permission rules still apply.
+        print(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "PreToolUse", "updatedInput": {**tool_input, "command": sent},
+        }}))
     return 0
 
 

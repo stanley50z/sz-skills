@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -56,6 +57,48 @@ class ShellSyntaxGuardTests(unittest.TestCase):
         self.assertAllowed("Bash", "printf '%s' 'example; Get-ChildItem .' ")
         self.assertBlocked("Bash", "echo powershell; Get-ChildItem .")
         self.assertBlocked("Bash", "pwsh -c 'Get-Item x'; Get-Content foo.txt")
+
+    def test_lengthens_bash_commands_with_double_backslashes(self):
+        # Claude Code keeps backslashes in commands over about 8 KB and halves them in shorter ones.
+        command = "cat > x.py <<'E'\nprint('\\\\d', 'caf\u00e9')\nE"
+        tool_input = {"command": command, "description": "Write x.py", "run_in_background": True}
+        payload = {"tool_name": "Bash", "tool_input": tool_input}
+        result = subprocess.run(
+            [sys.executable, str(HOOK)],
+            input=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            capture_output=True,
+            timeout=30,
+            env={**os.environ, "PYTHONIOENCODING": "cp1252"},  # Python's usual Windows default
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        output = json.loads(result.stdout)["hookSpecificOutput"]
+        sent = output["updatedInput"].pop("command")
+        self.assertEqual(output, {
+            "hookEventName": "PreToolUse",
+            "updatedInput": {"description": "Write x.py", "run_in_background": True},
+        })
+        self.assertTrue(sent.startswith(command + "\n#"), sent[:120])
+        self.assertNotIn("\n", sent[len(command) + 1:])
+        self.assertEqual(sent, sent.rstrip())
+        self.assertEqual(len(sent), 9000)
+
+    def test_leaves_other_commands_unchanged(self):
+        for tool_name, command in (
+            ("Bash", r"grep '\d' x"),
+            ("PowerShell", r"Get-Item \\server\share"),
+            ("Bash", "echo '\\\\'".ljust(9000, "x")),
+        ):
+            result = run_hook(tool_name, command)
+            self.assertEqual((result.returncode, result.stdout), (0, ""), command[:40])
+
+    def test_lengthens_commands_just_under_the_limit(self):
+        command = "echo '\\\\' ".ljust(8999, "x")
+        sent = json.loads(run_hook("Bash", command).stdout)["hookSpecificOutput"]["updatedInput"]["command"]
+        self.assertTrue(sent.startswith(command + "\n#"))
+        self.assertGreaterEqual(len(sent), 9000)
+
+    def test_still_blocks_cmdlets_with_double_backslashes(self):
+        self.assertBlocked("Bash", r"Get-ChildItem \\server\share")
 
     def test_ignores_other_tools_and_bad_input(self):
         self.assertAllowed("Edit", "<<'EOF'")
