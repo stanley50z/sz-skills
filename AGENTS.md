@@ -15,6 +15,10 @@ Global instruction files live under `global/`:
 - `global/AGENTS.md` links to `~/.codex/AGENTS.md`, `~/.pi/agent/AGENTS.md`, `~/.config/opencode/AGENTS.md` and `~/.gemini/AGENTS.md` (Antigravity).
 - `global/CLAUDE.md` links to `~/.claude/CLAUDE.md` and imports the global Agents file.
 
+## Writing Instructions
+
+When you add to a skill or instruction file, state the rule without examples, and keep the file from growing: tighten or replace existing wording instead of appending.
+
 ## Repo Model
 
 There are exactly three skill types in this repo:
