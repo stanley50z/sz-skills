@@ -49,7 +49,7 @@ Work a single agent finishes in one pass gets a single agent. Delegate to sub-ag
 
 These preferences apply inside T3 Code; standalone Pi keeps its own configuration.
 
-- Prefer native Codex for OpenAI models, native Claude Code for Anthropic models, and Pi for third-party models. Apply the same routing to subagents, regardless of the parent's harness. Respect the user's explicitly selected model.
+- Prefer native Codex for OpenAI models, native Claude Code for Anthropic models, Antigravity for Google Gemini models, and Pi for other third-party models. Apply the same routing to subagents, regardless of the parent's harness. Respect the user's explicitly selected model.
 - Prefer Opus 5.5 with high effort for front-end design, code review, daily coding, exploration, and everyday use unless the user requests another model or effort.
 - Resolve provider instances, model IDs, and supported options through T3's `orchestrator_capabilities`. Use `delegate_task` for cross-provider work or explicit model options; native same-provider subagents are suitable when they support the selected model and no model options are needed.
 - For Opus 5.5 subagents, explicitly pass high effort in the delegation options, not just the task prompt. Use the provider's advertised option names and confirm the returned provider, model, and options match the request.
