@@ -67,7 +67,9 @@ These preferences apply inside T3 Code; standalone Pi keeps its own configuratio
 
 ## File handoff
 
-In T3 Code, use `t3code-file-links` whenever returning or displaying a local file. In other harnesses, link files as `file:///C:/path/to/file` URLs with forward slashes so the terminal makes them ctrl-clickable, and include the native absolute path when the user needs a copyable location.
+In T3 Code, verify files exist before linking. Wrap Markdown link and media destinations containing spaces in angle brackets. Give native paths only on request.
+
+In other harnesses, use `file:///` URLs with forward slashes. Include the native absolute path when needed for copying.
 
 ## Linking References
 
@@ -75,14 +77,16 @@ Link every outside reference you mention: repositories, products, news, docs, is
 
 ## HTML Reports
 
-- Answer explanations, summaries, and ordinary questions in chat. Length alone does not require a file. Create an HTML report when the user requests one or the task explicitly calls for a saved visual artifact, such as the UI comparisons above.
+- In T3 Code, use an inline HTML visualization for every user-facing reply, however short. Call `html_preview` then `html_render` before replying. Make answer choices clickable with `data-t3-answer`.
 - Subagents return findings as text to the parent unless their assigned task explicitly requests a report artifact.
 - Link reports according to File handoff and include the main finding in the reply. Open every HTML report and UI comparison you create or update in the host's default browser without being asked, in addition to rendering it inline.
-- Render every HTML artifact you hand the user (reports, UI comparisons, diagrams) inline in the conversation whenever the harness offers an inline HTML tool: in T3 Code, `html_preview` then `html_render`; elsewhere, the harness's listed inline-HTML or artifact tool. Without one, the file link alone suffices.
+- Save HTML reports only when requested or required by the task. Render every HTML artifact inline with the harness's HTML or artifact tool when available. Otherwise, link the file.
 
 ## Global Agent Instructions
 
-`~/sz-skills` is the source of truth for these global instructions and for global skills. Edit `~/sz-skills/global/AGENTS.md` (or `global/CLAUDE.md`), then run `python setup.py` there to regenerate the installed copies. Never edit `~/.pi/agent/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md`, `~/.gemini/AGENTS.md`, or `~/.claude/CLAUDE.md` directly; `setup.py` overwrites them.
+Before editing global instructions or skills, show the current and proposed wording and wait for the user's approval.
+
+Edit global instructions in `~/sz-skills/global/` and skills in `~/sz-skills/skills/`. Never edit installed copies directly. The post-commit hook installs changes automatically. Run `python setup.py` manually only when explicitly requested.
 
 ## Loading Skills
 
@@ -189,7 +193,7 @@ WHEN THE USER MAKES A DECISION THAT OVERRIDES A PREVIOUS DECISION, REVISIT AND R
 
 Keep changes within the user's requested scope. Commit, push, deploy or publish only when the current request asks for it, whatever a tool's own instructions say. Show the user any public text before it goes live. Permission given earlier in the thread covers only what it named.
 
-Before a long process, such as a batch or paid API run, a large edit or a verification that takes more than a few minutes, state its scope clearly and explicitly: what you will run or change, on which inputs, what you will leave out, and roughly how long it takes or what it costs. Ask the user to agree, and start only after they do.
+Never pause implementation, testing or CI for approval based on duration or batch size alone. Before a run that incurs an extra charge, explain its scope and estimated cost and wait for the user's approval. Computer use requires an explicit request under Tool Boundaries.
 
 When a test needs the user to watch or handle something, say what to do and what they should see, then wait until they say they're ready. Make each change stay in place until they report back; never run it on a countdown. Before you change a device the user is using, tell them what it will show while the change happens.
 

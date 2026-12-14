@@ -50,6 +50,7 @@ RETIRED_SKILLS = [
     "search",  # renamed to council, which runs any task through the panel
     "restart-stale-docker",
     "supabase-postgres-best-practices",
+    "t3code-file-links",  # file handoff now lives in global/AGENTS.md
     "writing-skills",  # replaced by vendored writing-for-agents (mattpocock/skills)
     "writing-great-skills",  # renamed upstream to writing-for-agents in v1.2
     # Superpowers development cycle, replaced by the mattpocock/skills v1.2 suite:

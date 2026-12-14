@@ -78,23 +78,26 @@ class SkillInstallationTests(unittest.TestCase):
             self.assertTrue((skills_dir / "alpha" / "SKILL.md").exists())
             self.assertTrue((codex_root / "unrelated").exists())
 
-    def test_ketch_is_retired_from_general_harness_roots(self):
+    def test_removes_retired_skills_from_general_harness_roots(self):
         with tempfile.TemporaryDirectory() as home_tmp:
             target_roots = [
                 Path(home_tmp) / ".claude" / "skills",
                 Path(home_tmp) / ".agents" / "skills",
             ]
+            retired = ["ketch", "t3code-file-links"]
             for root in target_roots:
-                stale = root / "ketch"
-                stale.mkdir(parents=True)
-                (stale / "SKILL.md").write_text("# ketch\n", encoding="utf-8")
+                for name in retired:
+                    stale = root / name
+                    stale.mkdir(parents=True)
+                    (stale / "SKILL.md").write_text(f"# {name}\n", encoding="utf-8")
 
             with redirect_stdout(StringIO()):
                 removed = setup.remove_retired_skills(target_roots=target_roots)
 
-            self.assertEqual(removed, 2)
+            self.assertEqual(removed, len(target_roots) * len(retired))
             for root in target_roots:
-                self.assertFalse((root / "ketch").exists())
+                for name in retired:
+                    self.assertFalse((root / name).exists())
 
     def test_removes_retired_repo_managed_skills_from_target_roots(self):
         with tempfile.TemporaryDirectory() as home_tmp:

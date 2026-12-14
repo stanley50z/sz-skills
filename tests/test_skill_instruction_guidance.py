@@ -118,7 +118,10 @@ class GlobalInstructionScopeTests(unittest.TestCase):
             "Mock first",
             "one self-contained HTML comparison page containing every option",
             "## HTML Reports",
-            "`file:///C:/path/to/file`",
+            "inline HTML visualization for every user-facing reply",
+            "Call `html_preview` then `html_render`",
+            "clickable with `data-t3-answer`",
+            "`file:///` URLs with forward slashes",
             "## Global Agent Instructions",
         )
         for text in required:

@@ -22,6 +22,7 @@ class GlobalInstructionInstallTests(unittest.TestCase):
                 ".codex/AGENTS.md",
                 ".pi/agent/AGENTS.md",
                 ".config/opencode/AGENTS.md",
+                ".gemini/AGENTS.md",
             },
         )
 

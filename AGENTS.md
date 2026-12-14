@@ -97,8 +97,7 @@ When the user asks to update skills, always pull the repo first:
 
 1. Run `git pull --ff-only`.
 2. Run `python update.py`.
-3. Run `python setup.py`.
-4. Review the resulting diff and status.
+3. Review the resulting diff and status.
 
 Do not run `python update.py` before pulling. If local changes already exist, preserve them with an appropriate stash or other non-destructive workflow, then pull and reapply them.
 
@@ -110,8 +109,7 @@ After adding or reclassifying a skill:
 2. Confirm the directory name matches the intended skill name.
 3. Update `README.md` for the correct category.
 4. Update `update.py` if the skill is vendor-backed.
-5. Run `python setup.py`.
-6. Verify the skill appears in:
+5. After the post-commit hook runs, verify the installation in:
    - `~/.claude/skills/` — Claude Code
    - `~/.agents/skills/` — OpenAI Codex, Opencode, and Pi coding agent
    - `~/.gemini/config/skills.json` lists `~/.agents/skills` — Antigravity
