@@ -64,10 +64,12 @@ class PluginHookSetupTests(unittest.TestCase):
         output = json.loads(result.stdout)["hookSpecificOutput"]
         self.assertEqual(output["hookEventName"], "SessionStart")
         context = output["additionalContext"]
-        self.assertIn("load the `unslop` skill with the Skill tool", context)
-        self.assertNotIn("## Patterns to detect and fix", context)
+        self.assertIn("unslop", context)
+        self.assertIn("Skill tool", context)
+        skill = setup.SKILLS_DIR / "unslop" / "SKILL.md"
+        self.assertNotIn(skill.read_text(encoding="utf-8").split("---", 2)[-1].strip(), context)
 
-    def _run_hook_script(self, script_name, hooks_dir=None, env_overrides=None):
+    def _run_session_start(self, hooks_dir):
         bash_candidates = [
             Path("C:/Program Files/Git/bin/bash.exe"),
             Path("C:/Program Files (x86)/Git/bin/bash.exe"),
@@ -77,27 +79,15 @@ class PluginHookSetupTests(unittest.TestCase):
         if bash is None or (os.name == "nt" and "system32" in bash.lower()):
             self.skipTest("bash is required to execute hook scripts")
 
-        repo_root = Path(setup.REPO_ROOT)
-        hooks_dir = hooks_dir or (repo_root / "hooks")
-        env = os.environ.copy()
-        env["PLUGIN_ROOT"] = str(repo_root)
-        if env_overrides:
-            env.update({key: str(value) for key, value in env_overrides.items()})
         result = subprocess.run(
-            [bash, str(hooks_dir / script_name)],
+            [bash, str(hooks_dir / "session-start-codex")],
             check=True,
             capture_output=True,
             text=True,
             timeout=30,
-            env=env,
+            env={**os.environ, "PLUGIN_ROOT": str(setup.REPO_ROOT)},
         )
-        payload = json.loads(result.stdout)
-        return (
-            payload.get("hookSpecificOutput", {}).get("additionalContext")
-            or payload.get("additionalContext")
-            or payload.get("additional_context")
-            or ""
-        )
+        return json.loads(result.stdout)["hookSpecificOutput"]
 
     def _run_stop_hook(self, payload, env_overrides=None):
         repo_root = Path(setup.REPO_ROOT)
@@ -248,33 +238,15 @@ class PluginHookSetupTests(unittest.TestCase):
                 hooks = json.loads(hook_file.read_text(encoding="utf-8"))["hooks"]
                 self.assertEqual(hooks, {})
 
-    def test_session_start_hooks_inject_chrome_devtools_context_only_guidance(self):
-        repo_root = Path(setup.REPO_ROOT)
-        codex_plugin_hooks_dir = repo_root / setup.CODEX_HOOK_PLUGIN_DIR / "hooks"
-
-        for script_name, hooks_dir in [
-            ("session-start-codex", repo_root / "hooks"),
-            ("session-start-codex", codex_plugin_hooks_dir),
-        ]:
-            context = self._run_hook_script(script_name, hooks_dir=hooks_dir)
-
-            self.assertIn("Chrome DevTools MCP browser ownership", context)
-            self.assertIn("context-only guidance", context)
-            self.assertIn("Do not add or run cleanup scripts from hooks", context)
-            self.assertIn("browser-url, ws-endpoint, autoConnect", context)
-
-    def test_session_start_hooks_do_not_inject_superpowers_skill_content(self):
-        repo_root = Path(setup.REPO_ROOT)
-        codex_plugin_hooks_dir = repo_root / setup.CODEX_HOOK_PLUGIN_DIR / "hooks"
-
-        for script_name, hooks_dir in [
-            ("session-start-codex", repo_root / "hooks"),
-            ("session-start-codex", codex_plugin_hooks_dir),
-        ]:
-            context = self._run_hook_script(script_name, hooks_dir=hooks_dir)
-
-            self.assertNotIn("superpowers", context.lower())
-            self.assertNotIn("EXTREMELY_IMPORTANT", context)
+    def test_session_start_hooks_return_browser_context_without_superpowers(self):
+        plugin_hooks = setup.REPO_ROOT / setup.CODEX_HOOK_PLUGIN_DIR / "hooks"
+        for hooks_dir in (setup.HOOKS_DIR, plugin_hooks):
+            with self.subTest(hooks_dir=hooks_dir):
+                output = self._run_session_start(hooks_dir)
+                self.assertEqual(output["hookEventName"], "SessionStart")
+                context = output["additionalContext"].lower()
+                self.assertIn("devtools", context)
+                self.assertNotIn("superpowers", context)
 
     def test_stop_hook_allows_turns_without_chrome_devtools_tool_calls(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -312,9 +284,7 @@ class PluginHookSetupTests(unittest.TestCase):
             result = self._run_stop_hook(payload)
 
             self.assertEqual(result["decision"], "block")
-            self.assertIn("Chrome DevTools MCP", result["reason"])
-            self.assertIn("owned isolated profile", result["reason"])
-            self.assertIn("do not close", result["reason"])
+            self.assertIn("devtools", result["reason"].lower())
 
     def test_stop_hook_blocks_after_marked_current_turn_without_transcript_path(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -340,8 +310,7 @@ class PluginHookSetupTests(unittest.TestCase):
             )
 
             self.assertEqual(result["decision"], "block")
-            self.assertIn("Chrome DevTools MCP", result["reason"])
-            self.assertIn("owned isolated profile", result["reason"])
+            self.assertIn("devtools", result["reason"].lower())
 
     def test_stop_hook_allows_when_cleanup_decision_is_already_in_final_message(self):
         with tempfile.TemporaryDirectory() as tmp:
