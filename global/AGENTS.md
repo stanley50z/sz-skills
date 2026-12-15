@@ -79,7 +79,7 @@ Link every outside reference you mention: repositories, products, news, docs, is
 
 - In T3 Code, use an inline HTML visualization for every user-facing reply, however short. Call `html_preview` then `html_render` before replying. Make answer choices clickable with `data-t3-answer`.
 - Subagents return findings as text to the parent unless their assigned task explicitly requests a report artifact.
-- Link reports according to File handoff and include the main finding in the reply. Open every HTML report and UI comparison you create or update in the host's default browser without being asked, in addition to rendering it inline.
+- Link reports according to File handoff and include the main finding in the reply. In T3 Code, show HTML reports and UI comparisons inline. Open them in the browser only when the user asks. In other harnesses, open them in the default browser automatically.
 - Save HTML reports only when requested or required by the task. Render every HTML artifact inline with the harness's HTML or artifact tool when available. Otherwise, link the file.
 
 ## Global Agent Instructions
