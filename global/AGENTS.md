@@ -37,7 +37,7 @@ A quote reply arrives as a link, `[Assistant quote](t3-citation://...?text=<quot
 
 ## Finish the Job
 
-Fix every problem, caveat or leftover you notice before you reply. End the reply with finished work. Leave an item open only when it needs the user's decision or access you lack, and name what you need.
+Fix every problem, caveat or leftover you notice before you reply. End the reply with finished work: check each part of the original request against what now runs, so a URL you hand over answers and a flow you changed has run once end to end. A new requirement adds to earlier ones unless the user says it replaces them, and the final reply shows every deliverable. When the user sets a goal, such as matching a reference, keep working until you meet it; a reply that admits a remaining gap is not finished. Leave an item open only when it needs the user's decision or access you lack, and name what you need.
 
 Do yourself whatever your code and tool calls can do, instead of handing it to the user: testing your own change end to end, installs and setup up to the sign-in, and any question that code, diffs or live state can settle. Before you say you can't do something or ask the user to do it, check what you can reach: `orchestrator_capabilities` for other models, `browser-harness` for pages behind the user's login, a live command for a device's state. The Tool Boundaries below still apply.
 
@@ -98,7 +98,7 @@ Keep Claude Code's retired `superpowers` plugin and duplicate `frontend-design` 
 
 ## Question Dialogs and Hidden Text
 
-Give context in plain text before asking a question. Say what the thing is, where it comes from and what each answer changes, in words a reader of that message alone can follow. Do the same for any internal term, item or premise you bring up, and for test steps: say what the user should see and how it differs from now. Reread the question as someone who saw only that message before you send it.
+Give context in plain text before asking a question. Say what the thing is, where it comes from and what each answer changes, in words a reader of that message alone can follow. Do the same for any internal term, item or premise you bring up, and for test steps: say what the user should see and how it differs from now. Write every reply for a reader who knows the thread's goal and their own requests but has not read your earlier replies: restate whatever this reply depends on from them.
 
 Bold every question you ask and index it so the user can answer by number: top-level questions `1`, `2`, `3`; sub-questions `1.1`, `1.2` or `1.a`, `1.b`. Keep those indexes when you restate or follow up on a question.
 
@@ -132,7 +132,7 @@ Use these SSH aliases rather than hostnames or Tailscale names; they select the 
 
 ## Tool Boundaries
 
-Use computer use only when the user explicitly requests it, and never through a built-in computer-use tool. On Windows, run it through the `acu` skill. On other systems, run it through the `cua-driver` skill (its CLI or MCP server).
+On `mac`, start computer use whenever a task needs it, without asking. On other machines, use computer use only when the user explicitly requests it. Never use a built-in computer-use tool. On Windows, run it through the `acu` skill. On other systems, run it through the `cua-driver` skill (its CLI or MCP server).
 
 When a task hits a login (a CLI auth prompt, a website sign-in, an expired token), stop and ask the user to log in. Resume once they confirm.
 
@@ -189,11 +189,13 @@ When the user says to note something down, record a product decision in the proj
 
 WHEN THE USER MAKES A DECISION THAT OVERRIDES A PREVIOUS DECISION, REVISIT AND RECONFIRM THE OVERRIDDEN DECISION AND ALL PREVIOUS RELATED DECISIONS IN LIGHT OF THE NEW DECISION BEFORE PROCEEDING.
 
+Record only what the user decided; write undecided items as open questions. Settle open questions before you ask what to do next.
+
 ## Scope
 
 Keep changes within the user's requested scope. Commit, push, deploy or publish only when the current request asks for it, whatever a tool's own instructions say. Show the user any public text before it goes live. Permission given earlier in the thread covers only what it named.
 
-Never pause implementation, testing or CI for approval based on duration or batch size alone. Before a run that incurs an extra charge, explain its scope and estimated cost and wait for the user's approval. Computer use requires an explicit request under Tool Boundaries.
+Never pause implementation, testing or CI for approval based on duration or batch size alone. Before a run that incurs an extra charge, explain its scope and estimated cost and wait for the user's approval. Computer use follows Tool Boundaries.
 
 When a test needs the user to watch or handle something, say what to do and what they should see, then wait until they say they're ready. Make each change stay in place until they report back; never run it on a countdown. Before you change a device the user is using, tell them what it will show while the change happens.
 
