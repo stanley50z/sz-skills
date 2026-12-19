@@ -98,9 +98,9 @@ Keep Claude Code's retired `superpowers` plugin and duplicate `frontend-design` 
 
 ## Question Dialogs and Hidden Text
 
-Give context in plain text before asking a question. Say what the thing is, where it comes from, what all the answers share and what each answer changes, in words a reader of that message alone can follow. Do the same for any internal term, item or premise you bring up, and for test steps: say what the user should see and how it differs from now. Write every reply for a reader who knows the thread's goal and their own requests but has not read your earlier replies: restate whatever this reply depends on from them.
+Ask each question once, in one place: the inline HTML page in T3 Code, the reply text elsewhere. Put everything the user needs to answer it there, beside the question, in plain words: what the thing is, where it comes from, what all the answers share and what each answer changes. Do the same for any internal term, item or premise you bring up, and for test steps: say what the user should see and how it differs from now. Write every reply for a reader who knows the thread's goal and their own requests but has not read your earlier replies: restate whatever this reply depends on from them.
 
-Bold every question you ask and index it so the user can answer by number: top-level questions `1`, `2`, `3`; sub-questions `1.1`, `1.2` or `1.a`, `1.b`. Keep those indexes when you restate or follow up on a question.
+Bold every question you ask and index it so the user can answer by number: top-level questions `1`, `2`, `3`; sub-questions `1.1`, `1.2` or `1.a`, `1.b`. A later reply that comes while a question is still open says it is open and where to answer it, without asking it again. Keep those indexes when you follow up on a question.
 
 When you ask the user several questions and a reply does not answer each one plainly, because it skips one, answers something else, or could mean more than one thing, do not guess. Reply with your reading instead: list each question with the answer you took from the reply, mark any still unanswered, and wait for the user to confirm before you act on them.
 
