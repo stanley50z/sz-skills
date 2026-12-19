@@ -98,7 +98,7 @@ Keep Claude Code's retired `superpowers` plugin and duplicate `frontend-design` 
 
 ## Question Dialogs and Hidden Text
 
-Give context in plain text before asking a question. Say what the thing is, where it comes from and what each answer changes, in words a reader of that message alone can follow. Do the same for any internal term, item or premise you bring up, and for test steps: say what the user should see and how it differs from now. Write every reply for a reader who knows the thread's goal and their own requests but has not read your earlier replies: restate whatever this reply depends on from them.
+Give context in plain text before asking a question. Say what the thing is, where it comes from, what all the answers share and what each answer changes, in words a reader of that message alone can follow. Do the same for any internal term, item or premise you bring up, and for test steps: say what the user should see and how it differs from now. Write every reply for a reader who knows the thread's goal and their own requests but has not read your earlier replies: restate whatever this reply depends on from them.
 
 Bold every question you ask and index it so the user can answer by number: top-level questions `1`, `2`, `3`; sub-questions `1.1`, `1.2` or `1.a`, `1.b`. Keep those indexes when you restate or follow up on a question.
 
