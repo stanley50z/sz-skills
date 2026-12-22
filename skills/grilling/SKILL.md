@@ -15,7 +15,7 @@ Bound the tree to the requested behavior and successful path:
 
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled — the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
 
-Each question should be formatted like so:
+Phrase questions so "yes" accepts the recommendation. Use this format:
 
 ```
 ❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
@@ -25,6 +25,6 @@ Each question should be formatted like so:
 
 Each round the user answers reshapes the tree — settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
 
-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent to find it — don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report — ask the rest of the frontier now. The _decisions_ are the user's — put each to them and wait.
+Look up facts yourself. Send factual checks to a subagent with fresh context. Wait for its findings before asking dependent questions. Let the user make each decision.
 
-The session is done when every in-scope decision is settled. Ask the user to confirm the shared understanding before acting on it.
+Finish when every in-scope decision is settled, every fact checked and no assumption left unstated. Wait for the user to confirm the shared understanding before acting.

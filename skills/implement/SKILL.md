@@ -10,13 +10,13 @@ Implement the work described by the user directly or in a spec or tickets.
 
 ## Establish the work record
 
-Reuse an existing implementation issue or ticket when the user supplies one. Create no duplicate.
+Fetch the supplied ticket and any linked spec. Resolve ambiguity with the user, state the title and reuse the ticket.
 
 When the user gives the requirement directly and no implementation issue already exists, create one implementation issue on the configured tracker before coding. Summarize the requirement and validation plan. Apply only applicable category or metadata labels, such as `bug` or `enhancement`, and leave off `ready-for-agent`. This session owns the implementation; `ready-for-agent` hands work to Auto-Implement. Keep the issue reference for close-out.
 
 Before coding, resolve the repository's default branch from Git or hosting metadata. For a fork, use the default branch of the repository that will receive the PR. Fetch it, then create and switch to a feature branch from its latest remote tip. Keep the resolved branch name and the branch's start commit for close-out.
 
-Work one ticket at a time from the frontier (tickets whose blockers are all done). Read the ticket's **Requirement** before coding.
+Work one unblocked ticket at a time. Read its **Requirement** before coding.
 
 Build with the `tdd` skill at pre-agreed seams: load the `tdd` skill before the first test. It owns test policy, including UI checks, command timeouts, and the done gate's end-to-end run through the real entry point. Run typechecking regularly alongside it.
 

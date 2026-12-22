@@ -78,7 +78,7 @@ Work the **frontier**: any implementation ticket whose blockers are all done. Fo
 
 ## Parent
 
-A reference to the parent issue on the tracker (if the source was an existing issue, otherwise omit this section).
+Include the parent title and tracker reference. Omit this section if there is no parent.
 
 ## Requirement
 
@@ -95,7 +95,7 @@ The end-to-end behaviour this ticket makes work, from the user's perspective —
 
 ## Blocked by
 
-- A reference to each blocking ticket, or "None — can start immediately".
+Omit this section for native dependencies. Otherwise list blocking tickets or "None".
 
 </issue-template>
 

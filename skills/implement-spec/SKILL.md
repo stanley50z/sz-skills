@@ -14,7 +14,7 @@ The tickets are not a list of steps. They are a **task graph** with blocking rel
 
 Communication to and from subagents should be sparse. Communicate primarily through **context pointers**: to the spec, tickets, research notes, and previous commits. Don't duplicate information already available via pointers.
 
-**Implementer subagents** should be run in the background where possible for maximum concurrency.
+Delegate hands-on work, including debugging. Start agents fresh. Prefer background implementers.
 
 ## Shared policy
 
@@ -32,7 +32,7 @@ This skill orchestrates; it does not run the single-ticket `/implement` close-ou
 
 3. Resolve the repository's default branch from Git or hosting metadata; for a fork, use the default branch of the repository that will receive the pull request. Fetch it, create the integration branch from its latest remote tip, and keep that start commit for review.
 
-4. Use **implementer subagents** to implement each frontier ticket, each in a task-owned worktree outside the repo checkout, on its own ticket branch created from the latest integration tip. Each implementer subagent:
+4. Give each frontier ticket a fresh **implementer subagent**, a separate worktree outside the checkout and a branch from the latest integration tip. Each implementer:
    - confirms its worktree is based on the integration branch before starting;
    - installs dependencies and provides the gitignored test inputs and data the tests need, copying or linking local files without committing them or exposing secrets; an unexpectedly skipped or uncollected required test fails verification under the [tdd done gate](../tdd/SKILL.md);
    - builds the ticket under the shared policy;
@@ -41,12 +41,12 @@ This skill orchestrates; it does not run the single-ticket `/implement` close-ou
 
 5. Land completed work with a **merger subagent**, one landing at a time. Before each landing, confirm the ticket branch contains the latest integration tip; if another ticket landed meanwhile, merge the new tip and rerun the ticket's tests first. Push the integration branch after each landing. After the first landing, open a draft pull request that targets the default branch.
 
-6. If a landing changes the **frontier**, kick off more **implementer subagents** for the new tickets. This allows for maximum concurrency.
+6. Start a fresh implementer for each newly unblocked ticket.
 
 7. Once every ticket has landed, run the aggregate validation on the integration branch: the full test suite and the tdd done gate's end-to-end run through the real entry point, covering every requirement in the spec. Treat failures as review findings for step 8.
 
-8. Load the `code-review` skill with the integration branch's start commit as the resolved comparison point, plus the spec and ticket references. Fix everything it and the aggregate validation raised in a single **implementer subagent**, landed like any ticket. Then rerun the aggregate validation; repeat until it passes.
+8. Load the `code-review` skill with the integration branch's start commit as the resolved comparison point, plus the spec and ticket references. Fix everything it and the aggregate validation raised in one fresh **implementer subagent**, landed like any ticket. Then rerun the aggregate validation; repeat until it passes.
 
-9. Load the `pr` skill to write the body. Add a line that links the spec and a closing reference for every implementation ticket. Mark the pull request ready for review.
+9. Rewrite the PR body with `pr`, linking the spec and preserving closing references for every ticket. With approval, post the review reports before marking it ready.
 
 10. Keep the integration branch and its open pull request. Remove only the task-owned ticket and fix worktrees and their ticket and fix branches, after their work has landed. Report the pull request and integration branch, then ask the user to test the feature themselves.

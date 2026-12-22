@@ -1,6 +1,8 @@
 # mattpocock/skills Suite Customization Rationale
 
-This document explains why and how the [mattpocock/skills](https://github.com/mattpocock/skills) suite (v1.3.1 since 2026-10) was customized for this repo. The suite is this repo's development cycle: `grill-with-docs` (or `wayfinder`) → `to-spec` → `to-tickets` → `implement` per ticket or `implement-spec` for a whole spec (both drive `tdd` and close with `code-review`; `implement` also commits with `commit` and writes its PR body with `pr`), then a user-run `retro` when a session deserves one, with `diagnosing-bugs`, `research`, `prototype`, `triage`, and the reference skills alongside.
+On 2026-12-21 we reviewed [upstream changes from v1.3.1 through 6634aff](https://github.com/mattpocock/skills/compare/v1.3.1...6634aff3416b6cd9cc6ac825ab68349096ff35eb) across all 27 installed skills. We kept local rules for review before commit, workspace handoffs, GitHub-only setup and Wayfinder checkpoints.
+
+The development cycle runs from `grill-with-docs` or `wayfinder` through `to-spec` and `to-tickets`. Use `implement` per ticket or `implement-spec` for a whole spec. Both use `tdd` and `code-review`. The single-ticket workflow also uses `commit` and `pr`. The user can run `retro` after a session.
 
 Skills without local edits are vendored unmodified and auto-updated by `update.py`. Skills with local edits are listed in `update.PATCHED`, so updates skip them; `README.md` lists them under Vendor Skills (customized). Each customization below records the problem it solves, the change, and the files it touches. `grilling` is customized in the same way (bounded design tree, see `README.md`).
 

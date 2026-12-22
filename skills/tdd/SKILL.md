@@ -28,8 +28,9 @@ Derive tests from what the user asked for, in this order:
 3. Implementation tests only when internal logic is complex enough that the
    user would care if it worked differently.
 
-Expected values come from an independent source of truth: a spec example, a
-known literal, a fixture, a worked scenario. An assertion that recomputes the
+Derive expected values and boundary mock behavior from independent evidence.
+Check mocked results, errors and writes against the real contract.
+An assertion that recomputes the
 value the way the code does (`expect(add(a, b)).toBe(a + b)`), copies the
 code's current output, or reads the code's own constants is tautological and
 passes by construction. Prose and inventory checks are not tests; see
@@ -40,10 +41,8 @@ a `timeout <= 300` rule needs both 300 and 301.
 
 ## Seams
 
-A **seam** is the public boundary you test at. Every test sits at an agreed
-seam: write down the seams under test and confirm them with the user before
-the first test, unless the spec already pins them. No test targets an
-unconfirmed internal helper because it is convenient.
+A **seam** is a public test boundary. State what each catches and misses.
+Confirm seams before testing unless the spec pins them. Test only at agreed seams.
 
 When the shape of the interface itself is in question (module depth, seam
 placement, what to expose), load `codebase-design` for the vocabulary: use

@@ -40,7 +40,7 @@ The GitHub template carries a "PRs as a request surface" flag, defaulted **off**
 
 **Triage labels — always the five canonical defaults**, each label string equal to its role name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. Skip labels entirely when the `triage` skill isn't installed — an uninstalled skill needs no labels. On GitHub, create any of the five labels the repo doesn't have yet with `gh label create`.
 
-**Domain docs — single-context by default:** one `GLOSSARY.md` + `docs/adr/` at the repo root. Choose **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) automatically when exploration found monorepo signals.
+Default to root `GLOSSARY.md` and `docs/adr/`. In monorepos map [bounded contexts](https://martinfowler.com/bliki/BoundedContext.html) to glossaries in `GLOSSARY-MAP.md`.
 
 **Legacy glossary names:** the skills read only `GLOSSARY.md` and `GLOSSARY-MAP.md`. If exploration found this repo's domain glossary under the pre-v1.3 names (a root `CONTEXT-MAP.md`, the `CONTEXT.md` files it links, or a root `CONTEXT.md` holding glossary terms), `git mv` each one to `GLOSSARY-MAP.md` or `GLOSSARY.md` in place, then update the map's links and any agent-file or `docs/agents/` pointers to the new names. Leave any other `CONTEXT.md` untouched: only the domain glossary moves. Migrate only the repository being set up, and list every rename in the report.
 

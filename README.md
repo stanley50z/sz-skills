@@ -43,7 +43,7 @@ Skills sourced from other projects with local edits. These are skipped by `updat
 | [codebase-design](skills/codebase-design/) | Shared vocabulary for designing deep modules at clean seams | ↳ `skills/engineering/codebase-design` | Vocabulary rules apply to architectural discussion; real names stay exact |
 | [unslop](skills/unslop/) | Cut AI tells from user-facing writing | [cursor/plugins pstack by Lauren Tan](https://github.com/cursor/plugins/tree/main/pstack/skills/unslop) | Scoped to user-facing prose; exact technical terms and quotations are preserved; punctuation is judgment, not a ban |
 
-> The customization rationale for the mattpocock/skills suite lives in [docs/mattpocock-customization-rationale.md](docs/mattpocock-customization-rationale.md). This repo previously vendored the [obra/superpowers](https://github.com/obra/superpowers) suite, fully retired in favor of the mattpocock/skills development cycle (v1.3 since 2026-10); the superpowers-era rationale and migration history are preserved in git history (`docs/superpowers-customization-rationale.md`).
+> The [customization rationale](docs/mattpocock-customization-rationale.md) records which local rules we kept when refreshing the suite through [mattpocock/skills at 6634aff](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb) on 2026-12-21. The suite replaced [obra/superpowers](https://github.com/obra/superpowers). Git history preserves the migration notes in `docs/superpowers-customization-rationale.md`.
 
 ## Vendor Skills
 

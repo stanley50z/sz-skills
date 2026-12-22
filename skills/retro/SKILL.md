@@ -8,7 +8,7 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 
 ## Steps
 
-1. Load `writing-for-agents` for the writing style guide: call the Skill tool with `writing-for-agents` when your harness has one; otherwise read `../writing-for-agents/SKILL.md`.
+1. Load `writing-for-agents` for steering files. Use the Skill tool or read `../writing-for-agents/SKILL.md`.
 
 2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine: Pi in `~/.pi/agent/sessions/`, Codex in `~/.codex/sessions/`, Claude Code in `~/.claude/projects/`. If the user doesn't specify a session, default to the current one. Read only the session the user names (or the current one); sample other sessions only when the user asks. Keep raw transcripts local: quote just the lines a finding needs, with secrets redacted.
 
