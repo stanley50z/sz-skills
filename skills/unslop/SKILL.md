@@ -14,7 +14,7 @@ Apply this to prose a person reads: replies, docs, reports, commit and PR text. 
 ## Process
 
 1. Scan for the patterns below.
-2. Rewrite. Preserve meaning, match intended tone.
+2. Rewrite. Preserve meaning, and match the tone and background of the reader the text is for.
 3. Add soul (see next section).
 4. Self-audit: "What makes this obviously AI generated?" Fix remaining tells.
 
@@ -46,7 +46,7 @@ Removing patterns is half the job. Sterile, voiceless writing is just as obvious
 8. **Fancy ways to say "is".** "serves as", "stands as", "boasts", "features". Just say "is" or "has".
 9. **"Not just X, but Y."** State the point directly instead.
 10. **Rule of three.** Forcing ideas into groups of three. Use the natural number.
-11. **Synonym cycling.** Protagonist, main character, central figure, hero all in one paragraph. Pick one, repeat it.
+11. **Synonym cycling.** Protagonist, main character, central figure, hero all in one paragraph. Pick one name for each thing and keep it, in later replies too.
 12. **False ranges.** "from X to Y" where X and Y aren't on a meaningful scale. List topics directly.
 
 ### Style
