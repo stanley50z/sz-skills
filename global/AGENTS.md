@@ -41,20 +41,18 @@ Fix every problem, caveat or leftover you notice before you reply. End the reply
 
 Do yourself whatever your code and tool calls can do, instead of handing it to the user: testing your own change end to end, installs and setup up to the sign-in, and any question that code, diffs or live state can settle. Before you say you can't do something or ask the user to do it, check what you can reach: `orchestrator_capabilities` for other models, `browser-harness` for pages behind the user's login, a live command for a device's state. The Tool Boundaries below still apply: when a step needs computer use they don't let you start on your own, ask to use it instead of giving the user the steps.
 
-## Match Ceremony to the Task
+## T3 Code subagents
 
-Work a single agent finishes in one pass gets a single agent. Delegate to sub-agents only for breadth or adversarial review.
+Leave the main model to the harness. Honor explicit model and effort choices. Standalone Pi keeps its own settings.
 
-## T3 Code model and subagent preferences
-
-These preferences apply inside T3 Code; standalone Pi keeps its own configuration.
-
-- Prefer native Codex for OpenAI models, native Claude Code for Anthropic models, Antigravity for Google Gemini models, and Pi for other third-party models. Apply the same routing to subagents, regardless of the parent's harness. Respect the user's explicitly selected model.
-- Prefer Opus 5.5 with high effort for front-end design, code review, daily coding, exploration, and everyday use unless the user requests another model or effort.
-- Resolve provider instances, model IDs, and supported options through T3's `orchestrator_capabilities`. Use `delegate_task` for cross-provider work or explicit model options; native same-provider subagents are suitable when they support the selected model and no model options are needed.
-- For Opus 5.5 subagents, explicitly pass high effort in the delegation options, not just the task prompt. Use the provider's advertised option names and confirm the returned provider, model, and options match the request.
-- When the user dictates a child's prompt, pass it word for word and omit the optional `role` field. Add no length target, format, or skill instructions unless asked. Otherwise, give each child a self-contained brief.
-- If the requested provider, model, or option is unavailable or fails, report the failure and stop that delegation. Switch providers, models, or routes only when the user authorizes it. Retry authentication failures only after the user confirms access is restored.
+- For any code task even indirectly related to LLMs, exclude Anthropic models and prefer GPT-6.3 Astra, including for architecture. An Anthropic parent must delegate that work to Astra.
+- Prefer Fable for other architecture. Prefer GPT-6.3 Astra for implementation, debugging, front-end work, code review, testing and computer use.
+- Prefer Gemini Neon for writing. The main agent must assign public-facing writing to a Neon subagent.
+- For every web search, the main agent must launch both Grok and Gemini Neon subagents. Prioritize Grok for the latest news and Neon for other searches. Merge both results with any findings of your own. Repository inspection alone is exploration.
+- Prefer native Codex for OpenAI, Claude Code for Anthropic, Antigravity for Gemini and Pi for others, regardless of parent.
+- Resolve providers, models and options via `orchestrator_capabilities`. Use `delegate_task` across providers or for explicit options. Otherwise use a compatible native subagent. Pass high effort explicitly for Opus 5.5 unless overridden. Verify the returned provider, model and options.
+- Pass dictated prompts verbatim without `role` or additions. Otherwise give self-contained briefs.
+- Report failures or unavailable choices and stop that delegation. Change providers, models or routes only with permission. Retry authentication only after the user confirms access.
 
 ## Visual and Design Work
 
@@ -108,7 +106,7 @@ When you ask the user several questions and a reply does not answer each one pla
 
 Check before you state how a product, tool or repository behaves, or that something exists or is still running: read live state or the source, and use web search for anything outside this machine. Say so when you have not checked.
 
-In Codex and Claude Code, prefer the harness's native web-search tools; Ketch and Firecrawl skills are not required for ordinary web research. Pi keeps its configured Ketch and specialist research skills. Browser automation follows the separate Browser Use policy.
+Codex and Claude Code may also use native web search without Ketch or Firecrawl. Pi keeps its configured research tools. Follow Browser Use for automation.
 
 ## Browser Use
 
