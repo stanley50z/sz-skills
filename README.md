@@ -10,7 +10,7 @@ My personal collection of AI agent skills, synced across devices.
 | [global-project-preferences](skills/global-project-preferences/) | Default tech stack preferences for new projects, extensions, scripts, and other greenfield work |
 | [repo-visualizer](skills/repo-visualizer/) | Generate a human-readable interactive HTML codebase structure report with Mermaid, inputs/outputs, and clickable file details |
 | [automode](skills/automode/) | Run the agent as the Automode Coordinator: poll GitHub and dispatch triage, grilling, implementation, and PR-review subagents with model Councils that share the `council` roster, without the Pi extension |
-| [commit](skills/commit/) | Fast, bounded Git closure workflow — reviews and stages all changes, commits, applies checkout-specific push rules, and verifies |
+| [commit](skills/commit/) | Fast, bounded Git closure workflow — reviews and stages all changes, commits, pushes only when asked, and verifies |
 | [council](skills/council/) | Run any task through the Default roster in [MEMBERS.md](skills/council/MEMBERS.md), or its Max roster when you say "council max", then combine the seats' results, flag where they disagree, and rank the top 3 sources by how many seats cited them |
 | [one-off](skills/one-off/) | Fix a small bug or add a small feature, then commit, push, and restart the app in one pass (user-invoked) |
 | [setup-git-repo](skills/setup-git-repo/) | Bootstrap a local and remote GitHub repository and add the engineering-skills config |

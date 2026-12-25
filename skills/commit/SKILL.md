@@ -9,8 +9,8 @@ Execute immediately. Do not print commands for the user to run when the state
 is verifiable by CLI; run the command, read the output, and act on it.
 Use Git commands directly through the shell tool, not generated Python or other
 wrapper programs. Automatic background hooks own their work. Finish after
-project commit/push verification without waiting for, polling, or repairing
-background Wiki jobs; generated instruction edits remain for later review.
+verifying the commit, and the push when there is one, without waiting for or
+repairing hook jobs.
 
 ## Closure path
 
@@ -49,9 +49,9 @@ after the round's evidence is available.
 
 ## Integration rules
 
-- **Standalone checkout:** push when a remote exists. Use the existing upstream
-  when present; otherwise use `git push -u origin <branch>` when `origin`
-  exists.
+- **Standalone checkout:** push only when the user, or the skill that loaded
+  this one, asks for it. Use the existing upstream when present; otherwise use
+  `git push -u origin <branch>` when `origin` exists.
 - **Linked worktree:** commit in that worktree. Push only when the user asks.
   Merging to `main` and worktree cleanup stay with the user unless they
   explicitly ask for them.

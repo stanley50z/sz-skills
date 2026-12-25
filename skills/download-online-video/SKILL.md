@@ -69,7 +69,7 @@ python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
 Print the exact local command without running a download:
 
 ```bash
-python .agents/skills/download-online-video/scripts/download_video_with_subtitles.py \
+python "<skill-dir>/scripts/download_video_with_subtitles.py" \
   --url "https://youtu.be/dQw4w9WgXcQ?si=share" \
   --target-path "$TMPDIR/sz-video-ytdlp-test" \
   --print-command
@@ -78,7 +78,7 @@ python .agents/skills/download-online-video/scripts/download_video_with_subtitle
 Fetch subtitles only:
 
 ```bash
-python .agents/skills/download-online-video/scripts/download_video_with_subtitles.py \
+python "<skill-dir>/scripts/download_video_with_subtitles.py" \
   --url "https://www.youtube.com/watch?v=VIDEO_ID" \
   --target-path "$TMPDIR/sz-video-ytdlp-test" \
   --skip-download
@@ -87,7 +87,7 @@ python .agents/skills/download-online-video/scripts/download_video_with_subtitle
 Validate Bilibili cookies and subtitle selection without printing secret values:
 
 ```bash
-python .agents/skills/download-online-video/scripts/download_video_with_subtitles.py \
+python "<skill-dir>/scripts/download_video_with_subtitles.py" \
   --url "https://www.bilibili.com/video/BV15v411g7VP" \
   --target-path "$TMPDIR/sz-video-ytdlp-test" \
   --skip-download
