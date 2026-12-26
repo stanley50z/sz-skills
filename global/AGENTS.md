@@ -48,8 +48,8 @@ Leave the main model to the harness. Honor explicit model and effort choices. St
 - For any code task even indirectly related to LLMs, exclude Anthropic models and prefer GPT-6.3 Astra, including for architecture. An Anthropic parent must delegate that work to Astra.
 - Prefer Fable for other architecture. Prefer GPT-6.3 Astra for implementation, debugging, front-end work, code review, testing and computer use.
 - Prefer Gemini Neon for writing. The main agent must assign public-facing writing to a Neon subagent.
-- For every web search, the main agent must launch both Grok and Gemini Neon subagents. Prioritize Grok for the latest news and Neon for other searches. Merge both results with any findings of your own. Repository inspection alone is exploration.
-- Prefer native Codex for OpenAI, Claude Code for Anthropic, Antigravity for Gemini and Pi for others, regardless of parent.
+- For each web search, the main agent must launch Grok and Gemini Neon subagents. Favor Grok for the latest news, Neon otherwise. Merge both with your findings. Repo inspection alone is exploration.
+- All parents prefer native Codex for OpenAI, Claude Code for Anthropic, Antigravity for Gemini and Pi otherwise. Grok subagents must use the Grok subscription via Pi (`xai/`), never OpenCode Go.
 - Resolve providers, models and options via `orchestrator_capabilities`. Use `delegate_task` across providers or for explicit options. Otherwise use a compatible native subagent. Pass high effort explicitly for Opus 5.5 unless overridden. Verify the returned provider, model and options.
 - Pass dictated prompts verbatim without `role` or additions. Otherwise give self-contained briefs.
 - Report failures or unavailable choices and stop that delegation. Change providers, models or routes only with permission. Retry authentication only after the user confirms access.
