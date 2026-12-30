@@ -8,7 +8,6 @@ My personal collection of AI agent skills, synced across devices.
 |---|---|
 | [download-online-video](skills/download-online-video/) | Download YouTube and Bilibili videos, audio, and subtitles with a cross-platform `yt-dlp` helper |
 | [global-project-preferences](skills/global-project-preferences/) | Default tech stack preferences for new projects, extensions, scripts, and other greenfield work |
-| [repo-visualizer](skills/repo-visualizer/) | Generate a human-readable interactive HTML codebase structure report with Mermaid, inputs/outputs, and clickable file details |
 | [automode](skills/automode/) | Run the agent as the Automode Coordinator: poll GitHub and dispatch triage, grilling, implementation, and PR-review subagents with model Councils that share the `council` roster, without the Pi extension |
 | [commit](skills/commit/) | Fast, bounded Git closure workflow — reviews and stages all changes, commits, pushes only when asked, and verifies |
 | [council](skills/council/) | Run any task through the Default roster in [MEMBERS.md](skills/council/MEMBERS.md), or its Max roster when you say "council max", then combine the seats' results, flag where they disagree, and rank the top 3 sources by how many seats cited them |
@@ -62,10 +61,6 @@ Vendor skill directories use the official upstream skill name from `SKILL.md` un
 | [diagnosing-bugs](skills/diagnosing-bugs/) | Diagnosis loop for hard bugs and performance regressions | ↳ `skills/engineering/diagnosing-bugs` |
 | [domain-modeling](skills/domain-modeling/) | Build and sharpen a project's domain model, glossary, and ADRs | ↳ `skills/engineering/domain-modeling` |
 | [research](skills/research/) | Investigate a question against primary sources, capture findings | ↳ `skills/engineering/research` |
-| [wizard](skills/wizard/) | Interactive bash walkthroughs for procedures only a human can perform | ↳ `skills/engineering/wizard` |
-| [teach](skills/teach/) | Teach one concept across sessions in a stateful learning workspace | ↳ `skills/productivity/teach` |
-| [to-questionnaire](skills/to-questionnaire/) | Turn an unanswerable decision into a questionnaire for the person who can answer it | ↳ `skills/productivity/to-questionnaire` |
-| [wait-what](skills/wait-what/) | One-word corrective that re-pitches a message that didn't land | ↳ `skills/productivity/wait-what` |
 | [writing-for-agents](skills/writing-for-agents/) | Reference for writing and editing skills — vocabulary and principles for predictable skills | ↳ `skills/productivity/writing-for-agents` |
 | [remotion-best-practices](skills/remotion-best-practices/) | Best practices for Remotion-based video creation in React, including preview and render workflows | [remotion-dev/skills](https://github.com/remotion-dev/skills/tree/main/skills/remotion-best-practices) |
 
