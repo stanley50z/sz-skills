@@ -14,6 +14,7 @@ My personal collection of AI agent skills, synced across devices.
 | [one-off](skills/one-off/) | Fix a small bug or add a small feature, then commit, push, and restart the app in one pass (user-invoked) |
 | [setup-git-repo](skills/setup-git-repo/) | Bootstrap a local and remote GitHub repository and add the engineering-skills config |
 | [theo-video-script](skills/theo-video-script/) | Guide you through writing a tech video script with the structure Theo (t3.gg) uses, through guiding questions and a placeholder scaffold, or check your draft, based on breakdowns of his 20 most-viewed videos from May to November 2026 (user-invoked) |
+| [video-design-kits](skills/video-design-kits/) | Paper & Ink and Color & Block visual kits for video animations and thumbnails (user-invoked) |
 
 ## Vendor Skills (customized)
 

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Video Design Kits"
+  short_description: "Paper & Ink and Color & Block visual kits for video animations and thumbnails."
+policy:
+  allow_implicit_invocation: false

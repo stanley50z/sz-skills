@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en" data-mode="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper & Ink: design system for generated B-roll</title>
+<!-- Preview-only font loading. In Remotion, fonts must be bundled into material/ (no remote runtime assets). -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/geist-sans@latest/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/geist-sans@latest/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/geist-sans@latest/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/geist-mono@latest/index.css">
+<style>
+/* ------------------------------------------------------------------ */
+/* Tokens                                                              */
+/* ------------------------------------------------------------------ */
+:root {
+  /* Primitive */
+  --paper: #F2F1ED;
+  --white: #FFFFFF;
+  --ink: #000000;
+  --gray-50:  #F7F6F3;
+  --gray-100: #ECEBE6;
+  --gray-200: #DDDCD6;
+  --gray-300: #C8C7C0;
+  --gray-400: #A5A49E;
+  --gray-500: #7C7B76;
+  --gray-600: #5B5A56;
+  --gray-700: #3E3D3A;
+  --gray-800: #262523;
+  --gray-900: #161514;
+
+  /* Type */
+  --font-sans: "Geist Sans", Inter, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Radius */
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-panel: 16px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 200ms;   /* 6 frames @30 */
+  --dur-base: 400ms;   /* 12 frames */
+  --dur-slow: 600ms;   /* 18 frames */
+}
+
+[data-mode="paper"] {
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --surface: var(--white);
+  --surface-2: var(--gray-50);
+  --muted: var(--gray-100);
+  --muted-foreground: var(--gray-500);
+  --subtle-foreground: var(--gray-400);
+  --border: var(--gray-200);
+  --border-strong: var(--gray-300);
+  --primary: var(--ink);
+  --primary-foreground: var(--white);
+  --ring: var(--ink);
+  --lift: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.05);
+}
+[data-mode="ink"] {
+  --background: var(--ink);
+  --foreground: var(--paper);
+  --surface: var(--gray-900);
+  --surface-2: var(--gray-800);
+  --muted: var(--gray-800);
+  --muted-foreground: var(--gray-400);
+  --subtle-foreground: var(--gray-600);
+  --border: var(--gray-800);
+  --border-strong: var(--gray-700);
+  --primary: var(--paper);
+  --primary-foreground: var(--ink);
+  --ring: var(--paper);
+  --lift: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.4);
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+}
+a { color: inherit; text-decoration: none; }
+code, kbd, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+h1, h2, h3, h4 { margin: 0; font-weight: 500; }
+h1 { font-size: 56px; line-height: 1.02; letter-spacing: -0.03em; font-weight: 400; }
+h2 { font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; }
+h3 { font-size: 18px; line-height: 1.3; letter-spacing: -0.01em; }
+p { margin: 0; max-width: 62ch; }
+.muted { color: var(--muted-foreground); }
+.small { font-size: 13px; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 0; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ */
+/* Page frame                                                          */
+/* ------------------------------------------------------------------ */
+.top {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 14px 32px;
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.top nav { display: flex; gap: 20px; flex-wrap: wrap; font-size: 13px; color: var(--muted-foreground); }
+.top nav a:hover { color: var(--foreground); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.brand .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--foreground); }
+
+main { max-width: 1240px; margin: 0 auto; padding: 0 32px 160px; }
+section { padding: 88px 0 0; }
+.section-head { display: grid; grid-template-columns: 240px 1fr; gap: 32px; margin-bottom: 40px; }
+.section-head h2 { grid-column: 1; }
+.section-head p { grid-column: 2; }
+@media (max-width: 860px) { .section-head { grid-template-columns: 1fr; } .section-head p { grid-column: 1; } }
+
+.hero { padding: 96px 0 72px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: end; }
+.hero p { font-size: 18px; color: var(--muted-foreground); }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; } h1 { font-size: 40px; } }
+
+.hero-specimen {
+  aspect-ratio: 16 / 9; border-radius: var(--radius-panel); border: 1px solid var(--border);
+  background: var(--surface); position: relative; overflow: hidden;
+}
+.hero-specimen .stage { position: absolute; inset: 0; padding: 7.5% 5%; display: flex; flex-direction: column; justify-content: space-between; }
+.hero-specimen .big { font-size: clamp(40px, 6vw, 84px); letter-spacing: -0.035em; line-height: 0.98; font-weight: 300; }
+.hero-specimen .row { display: flex; gap: 12px; align-items: center; }
+
+/* ------------------------------------------------------------------ */
+/* Components                                                          */
+/* ------------------------------------------------------------------ */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px;
+  border-radius: var(--radius-control); border: 1px solid transparent;
+  font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.btn-primary { background: var(--primary); color: var(--primary-foreground); }
+.btn-primary:hover { background: color-mix(in srgb, var(--primary) 88%, var(--background)); }
+.btn-outline { background: transparent; color: var(--foreground); border-color: var(--border-strong); }
+.btn-outline:hover { background: var(--muted); }
+.btn-ghost { background: transparent; color: var(--muted-foreground); }
+.btn-ghost:hover { color: var(--foreground); background: var(--muted); }
+.btn-sm { height: 30px; padding: 0 10px; font-size: 13px; }
+.btn-lg { height: 44px; padding: 0 20px; font-size: 15px; }
+
+.input {
+  height: 36px; width: 100%; padding: 0 12px; border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--foreground);
+  font: inherit; font-size: 14px;
+}
+.input::placeholder { color: var(--subtle-foreground); }
+.input:focus { outline: none; border-color: var(--foreground); }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px;
+  border-radius: var(--radius-pill); font-size: 12.5px; font-weight: 500;
+  border: 1px solid var(--border-strong); color: var(--foreground);
+}
+.chip-solid { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
+.chip-muted { background: var(--muted); border-color: transparent; color: var(--muted-foreground); }
+[data-mode="ink"] .chip-muted { background: var(--gray-700); color: var(--gray-300); }
+.chip .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card);
+  padding: 20px;
+}
+.card.lift { box-shadow: var(--lift); border-color: transparent; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-panel); }
+
+kbd.key {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 7px;
+  border-radius: 5px; border: 1px solid var(--border-strong); border-bottom-width: 2px;
+  background: var(--surface); font-size: 12px; color: var(--muted-foreground);
+}
+
+.switch { position: relative; width: 36px; height: 20px; border-radius: var(--radius-pill); background: var(--gray-300); border: 0; cursor: pointer; transition: background var(--dur-fast) var(--ease-out); }
+[data-mode="ink"] .switch { background: var(--gray-700); }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--white); transition: transform var(--dur-fast) var(--ease-out); }
+.switch[aria-checked="true"] { background: var(--primary); }
+.switch[aria-checked="true"]::after { transform: translateX(16px); background: var(--primary-foreground); }
+
+.tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-control); background: var(--muted); }
+.tabs button { border: 0; background: transparent; color: var(--muted-foreground); font: inherit; font-size: 13px; font-weight: 500; padding: 5px 12px; border-radius: 4px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--foreground); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+
+.progress { height: 4px; border-radius: 2px; background: var(--muted); overflow: hidden; }
+.progress > span { display: block; height: 100%; width: 62%; background: var(--foreground); border-radius: 2px; }
+
+.terminal {
+  background: var(--ink); color: var(--paper); border-radius: var(--radius-card); padding: 16px 18px;
+  font-family: var(--font-mono); font-size: 13px; line-height: 1.6; border: 1px solid var(--gray-800);
+}
+[data-mode="paper"] .terminal { border-color: transparent; }
+[data-mode="ink"] .terminal { border-color: var(--gray-700); }
+.terminal .dim { color: var(--gray-500); }
+.terminal .ok { color: var(--gray-300); }
+.caret { display: inline-block; width: 8px; height: 1.1em; vertical-align: text-bottom; background: currentColor; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.diff { font-family: var(--font-mono); font-size: 13px; border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; }
+.diff div { padding: 2px 14px; white-space: pre; }
+.diff .del { background: var(--muted); color: var(--muted-foreground); text-decoration: line-through; }
+.diff .add { background: var(--primary); color: var(--primary-foreground); }
+
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th { text-align: left; font-weight: 500; color: var(--muted-foreground); padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.table td { padding: 12px; border-bottom: 1px solid var(--border); }
+.table td.num, .table th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.bubble { display: flex; gap: 12px; align-items: flex-start; }
+.bubble .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); flex: none; }
+.bubble .avatar.user { background: var(--muted); }
+.bubble .body { padding: 10px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); max-width: 42ch; }
+
+.metric .n { font-family: var(--font-mono); font-size: 44px; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.metric .l { color: var(--muted-foreground); margin-top: 6px; }
+
+.callout { position: relative; padding-left: 16px; }
+.callout::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 1px; background: var(--foreground); }
+
+.tooltip { display: inline-block; background: var(--primary); color: var(--primary-foreground); font-size: 12px; padding: 5px 8px; border-radius: 5px; }
+
+/* ------------------------------------------------------------------ */
+/* Guide layout helpers                                                */
+/* ------------------------------------------------------------------ */
+.grid { display: grid; gap: 20px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 860px) { .g2, .g3, .g4 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } }
+
+.swatch { border-radius: var(--radius-card); border: 1px solid var(--border); overflow: hidden; background: var(--surface); }
+.swatch .c { height: 88px; }
+.swatch .m { padding: 10px 12px; display: flex; justify-content: space-between; font-size: 13px; }
+.swatch .m code { color: var(--muted-foreground); }
+.ramp { display: grid; grid-template-columns: repeat(12, 1fr); border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--border); }
+.ramp div { height: 72px; display: flex; align-items: flex-end; padding: 6px; font-family: var(--font-mono); font-size: 10.5px; }
+
+.spec { display: grid; grid-template-columns: 180px 1fr; gap: 16px 24px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.spec .k { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted-foreground); }
+@media (max-width: 560px) { .spec { grid-template-columns: 1fr; gap: 4px; } }
+
+.type-row { display: grid; grid-template-columns: 160px 1fr; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--border); align-items: baseline; }
+.type-row .k { font-family: var(--font-mono); font-size: 12px; color: var(--muted-foreground); line-height: 1.6; }
+@media (max-width: 560px) { .type-row { grid-template-columns: 1fr; gap: 6px; } }
+
+.demo { padding: 24px; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface-2); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.demo.col { flex-direction: column; align-items: stretch; }
+.demo h4 { font-size: 13px; font-weight: 500; color: var(--muted-foreground); width: 100%; margin-bottom: 4px; }
+
+.dd { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.dd .card h4 { font-size: 14px; margin-bottom: 10px; }
+.dd ul { margin: 0; padding-left: 18px; }
+.dd li { margin: 4px 0; }
+@media (max-width: 700px) { .dd { grid-template-columns: 1fr; } }
+
+/* 16:9 frames scaled from a 1920x1080 stage */
+.frame-wrap { display: flex; flex-direction: column; gap: 8px; }
+.frame { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--border); background: var(--background); }
+.frame .stage { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; transform-origin: top left; padding: 96px; display: flex; flex-direction: column; }
+.frame[data-bg="ink"] { background: var(--ink); color: var(--paper); }
+.frame[data-bg="paper"] { background: var(--paper); color: var(--ink); }
+.frame[data-bg="footage"] { background: linear-gradient(135deg, #5d6b63 0%, #3c4a44 45%, #1f2723 100%); }
+.frame-wrap .cap { font-size: 13px; color: var(--muted-foreground); }
+.stage .h { font-size: 120px; letter-spacing: -0.035em; line-height: 0.98; font-weight: 300; }
+.stage .sub { font-size: 40px; line-height: 1.3; margin-top: 32px; max-width: 28ch; }
+.stage .grid-cols { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; height: 100%; }
+.stage .guides { position: absolute; inset: 96px; border: 1px dashed rgba(127,127,127,.5); pointer-events: none; }
+.stage .guides span { position: absolute; top: -28px; left: 0; font-family: var(--font-mono); font-size: 20px; opacity: .6; }
+
+/* Motion demo */
+.motion-stage { position: relative; height: 220px; border-radius: var(--radius-panel); border: 1px solid var(--border); background: var(--surface); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.motion-stage .item { opacity: 0; transform: translateY(8px); }
+.motion-stage.play .item { animation: rise var(--dur-base) var(--ease-out) forwards; }
+.motion-stage.play .item:nth-child(2) { animation-delay: 80ms; }
+.motion-stage.play .item:nth-child(3) { animation-delay: 160ms; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .motion-stage.play .item { animation-duration: 1ms; }
+  .caret { animation: none; }
+  body { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><span class="dot"></span> Paper &amp; Ink</div>
+  <nav>
+    <a href="#principles">Principles</a>
+    <a href="#color">Color</a>
+    <a href="#type">Type</a>
+    <a href="#layout">Layout</a>
+    <a href="#shape">Shape</a>
+    <a href="#components">Components</a>
+    <a href="#motion">Motion</a>
+    <a href="#frames">Sample frames</a>
+    <a href="#writing">Writing</a>
+    <a href="#remotion">Remotion rules</a>
+  </nav>
+  <div style="display:flex;align-items:center;gap:10px" class="small muted">
+    Paper
+    <button class="switch" id="modeSwitch" role="switch" aria-checked="false" aria-label="Toggle ink mode"></button>
+    Ink
+  </div>
+</header>
+
+<main>
+
+<div class="hero">
+  <div>
+    <h1>Paper &amp; Ink<br>A design system for generated B-roll.</h1>
+    <p style="margin-top:24px">Everything on screen is either paper or ink. Gray exists for hierarchy, never for decoration. There is no accent color; emphasis is a change of contrast. Built for AI-written Remotion compositions in the visual register of Cursor, xAI, OpenAI, and shadcn.</p>
+  </div>
+  <div class="hero-specimen">
+    <div class="stage">
+      <div class="row">
+        <span class="chip chip-solid">Build</span>
+        <span class="chip">12 files changed</span>
+      </div>
+      <div class="big">Ship the<br>cut, not the<br>timeline.</div>
+      <div class="row muted small mono">1920 × 1080 · 30 fps · 04:12</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<section id="principles">
+  <div class="section-head">
+    <h2>Principles</h2>
+    <p class="muted">Four rules that decide most calls. When two rules conflict, the earlier one wins.</p>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>1. Paper or ink</h3>
+      <p class="muted" style="margin-top:8px">Every surface is Paper (#F2F1ED), White, or Ink (#000000). Grays only sit between them to rank information. No hue anywhere in a composition. If something needs to stand out, invert it: ink chip on paper, paper chip on ink.</p>
+    </div>
+    <div class="card">
+      <h3>2. Structure is the graphic</h3>
+      <p class="muted" style="margin-top:8px">Diagrams, UI fragments (buttons, terminals, tables, diffs) and state changes carry the frame, rendered in the system itself. Headlines are rare and short; the subtitles already carry the words. Numbers always in mono.</p>
+    </div>
+    <div class="card">
+      <h3>3. Borders over shadows</h3>
+      <p class="muted" style="margin-top:8px">Structure comes from 1px hairlines and surface steps, not drop shadows or gradients. One lift shadow exists and is reserved for a single floating element per frame.</p>
+    </div>
+    <div class="card">
+      <h3>4. Narrative-led motion</h3>
+      <p class="muted" style="margin-top:8px">Use the timed lines to guide the action. Multiple elements can move together and motion can continue across spoken beats.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="color">
+  <div class="section-head">
+    <h2>Color</h2>
+    <p class="muted">Three anchors and a nine-step warm-neutral ramp. Semantic tokens follow shadcn naming so the AI and the operator UI share one vocabulary. The gray ramp is tinted slightly warm so it sits on Paper without looking blue.</p>
+  </div>
+
+  <h3 style="margin-bottom:16px">Anchors</h3>
+  <div class="grid g3">
+    <div class="swatch"><div class="c" style="background:#F2F1ED"></div><div class="m"><span>Paper</span><code>#F2F1ED</code></div></div>
+    <div class="swatch"><div class="c" style="background:#FFFFFF"></div><div class="m"><span>White</span><code>#FFFFFF</code></div></div>
+    <div class="swatch"><div class="c" style="background:#000000"></div><div class="m"><span>Ink</span><code>#000000</code></div></div>
+  </div>
+
+  <h3 style="margin:40px 0 16px">Gray ramp</h3>
+  <div class="ramp">
+    <div style="background:#F2F1ED;color:#000">paper</div>
+    <div style="background:#F7F6F3;color:#000">50</div>
+    <div style="background:#ECEBE6;color:#000">100</div>
+    <div style="background:#DDDCD6;color:#000">200</div>
+    <div style="background:#C8C7C0;color:#000">300</div>
+    <div style="background:#A5A49E;color:#000">400</div>
+    <div style="background:#7C7B76;color:#fff">500</div>
+    <div style="background:#5B5A56;color:#fff">600</div>
+    <div style="background:#3E3D3A;color:#fff">700</div>
+    <div style="background:#262523;color:#fff">800</div>
+    <div style="background:#161514;color:#fff">900</div>
+    <div style="background:#000000;color:#fff">ink</div>
+  </div>
+  <p class="muted small" style="margin-top:12px">Hex: 50 #F7F6F3, 100 #ECEBE6, 200 #DDDCD6, 300 #C8C7C0, 400 #A5A49E, 500 #7C7B76, 600 #5B5A56, 700 #3E3D3A, 800 #262523, 900 #161514.</p>
+
+  <h3 style="margin:40px 0 8px">Semantic tokens</h3>
+  <p class="muted" style="margin-bottom:8px">Toggle the header switch to see both modes resolve.</p>
+  <div class="spec"><span class="k">background</span><span>Paper · Ink</span></div>
+  <div class="spec"><span class="k">foreground</span><span>Ink · Paper</span></div>
+  <div class="spec"><span class="k">surface</span><span>White · gray-900. Cards and panels.</span></div>
+  <div class="spec"><span class="k">surface-2</span><span>gray-50 · gray-800. Insets, code wells, demo backgrounds.</span></div>
+  <div class="spec"><span class="k">muted</span><span>gray-100 · gray-800. Chip fills, tab tracks, progress tracks.</span></div>
+  <div class="spec"><span class="k">muted-foreground</span><span>gray-500 · gray-400. Secondary text, labels, captions.</span></div>
+  <div class="spec"><span class="k">subtle-foreground</span><span>gray-400 · gray-600. Placeholders, disabled.</span></div>
+  <div class="spec"><span class="k">border</span><span>gray-200 · gray-800. Default hairline.</span></div>
+  <div class="spec"><span class="k">border-strong</span><span>gray-300 · gray-700. Inputs, outline buttons.</span></div>
+  <div class="spec"><span class="k">primary / primary-foreground</span><span>Ink on Paper · Paper on Ink. The only emphasis device.</span></div>
+  <div class="spec"><span class="k">ring</span><span>foreground. 2px focus outline, 2px offset.</span></div>
+
+  <div class="dd" style="margin-top:32px">
+    <div class="card"><h4>Do</h4><ul class="muted small">
+      <li>Use Paper as the default light background and White for what sits on it.</li>
+      <li>Rank with two gray steps at most in one frame (foreground, muted-foreground).</li>
+      <li>Invert to emphasize: a solid Ink chip, a Paper card on Ink footage.</li>
+      <li>Meet 4.5:1 for body text. gray-500 on Paper is 4.6:1, the floor.</li>
+    </ul></div>
+    <div class="card"><h4>Don't</h4><ul class="muted small">
+      <li>Introduce any hue, including "just a little" blue for links or green for success.</li>
+      <li>Use gradients, glows, or blurred blobs as background.</li>
+      <li>Substitute gray-900 for Ink as a page background. Ink is #000000.</li>
+      <li>Put gray-400 text on Paper for anything that must be read.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="type">
+  <div class="section-head">
+    <h2>Typography</h2>
+    <p class="muted">Two families with distinct jobs. Geist Sans for words. Geist Mono for anything that is a number, a path, a command, or a key. Weights 400 and 500 only; 300 is allowed above 64px. Sizes below are for a 1920×1080 stage; divide by 2.5 for the operator UI.</p>
+  </div>
+
+  <div class="type-row"><div class="k">display<br>120 / 0.98 / -0.035em / 300</div><div style="font-size:64px;line-height:.98;letter-spacing:-.035em;font-weight:300">The cut is the message.</div></div>
+  <div class="type-row"><div class="k">headline<br>72 / 1.05 / -0.03em / 400</div><div style="font-size:44px;line-height:1.05;letter-spacing:-.03em;font-weight:400">Three clips, one sequence</div></div>
+  <div class="type-row"><div class="k">title<br>44 / 1.15 / -0.02em / 500</div><div style="font-size:28px;line-height:1.15;letter-spacing:-.02em;font-weight:500">Render settings</div></div>
+  <div class="type-row"><div class="k">body-lg<br>36 / 1.4 / 0 / 400</div><div style="font-size:21px;line-height:1.4">Captions are muted in the no-sub export so the V1 audio plays clean.</div></div>
+  <div class="type-row"><div class="k">body<br>28 / 1.5 / 0 / 400</div><div style="font-size:16px;line-height:1.5;max-width:62ch">Each placement keeps its own revision history. Confirm a revision to make it the one Premiere receives; a newer draft never replaces it until you confirm again.</div></div>
+  <div class="type-row"><div class="k">caption<br>22 / 1.4 / 0 / 400 · muted-fg</div><div class="muted" style="font-size:13px">Frames 1824 to 2176. Source: 0012.mp4</div></div>
+  <div class="type-row"><div class="k">mono-lg<br>44 / 1 / -0.02em / 400</div><div class="mono" style="font-size:28px;letter-spacing:-.02em;font-variant-numeric:tabular-nums">04:12.08 &nbsp; 1920×1080 &nbsp; 29.97</div></div>
+  <div class="type-row"><div class="k">mono<br>24 / 1.6 / 0 / 400</div><div class="mono" style="font-size:14px">pnpm --filter @sz-video/server test</div></div>
+
+  <div class="dd" style="margin-top:32px">
+    <div class="card"><h4>Do</h4><ul class="muted small">
+      <li>Set numbers, timecodes, paths, keys, and code in mono with tabular figures.</li>
+      <li>Keep display copy under 6 words per line and 3 lines total.</li>
+      <li>Let one line of display type be the whole frame when the words are strong enough.</li>
+      <li>Use sentence case everywhere, including buttons and chips.</li>
+    </ul></div>
+    <div class="card"><h4>Don't</h4><ul class="muted small">
+      <li>Set labels in all caps with wide tracking. It is the most common template tell.</li>
+      <li>Color or italicize a single word in a headline for emphasis.</li>
+      <li>Mix a third family, a serif, or a decorative face.</li>
+      <li>Go below 22px on a 1080p stage; video compresses thin strokes.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="layout">
+  <div class="section-head">
+    <h2>Layout</h2>
+    <p class="muted">The stage is 1920×1080 with a 96px safe margin on every side, a 12-column grid, and a 24px gutter. Content is left and top aligned. Center a single element only when it is the entire shot.</p>
+  </div>
+  <div class="frame-wrap">
+  <div class="frame" data-bg="paper">
+    <div class="stage">
+      <div class="guides"><span>96px safe margin, 12 columns, 24px gutter</span></div>
+      <div class="grid-cols">
+        <div style="grid-column:1/8;display:flex;flex-direction:column;justify-content:flex-end">
+          <div class="h" style="color:#000">Left, top,<br>and quiet.</div>
+        </div>
+        <div style="grid-column:9/13;display:flex;flex-direction:column;justify-content:flex-end;gap:24px">
+          <div style="background:#fff;border:1px solid #DDDCD6;border-radius:24px;padding:40px;font-size:30px;line-height:1.4;color:#000">A single card on the right column carries the supporting detail.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <span class="cap">1920×1080 stage, scaled</span>
+  </div>
+
+  <div class="spec" style="margin-top:32px"><span class="k">spacing scale</span><span class="mono">4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96 · 128 · 192</span></div>
+  <div class="spec"><span class="k">safe margin</span><span>96px at 1080p (5%). Nothing crosses it except full-bleed surfaces.</span></div>
+  <div class="spec"><span class="k">columns</span><span>12, 24px gutter. Text blocks span 5 to 7 columns. Cards span 3 to 4.</span></div>
+  <div class="spec"><span class="k">density</span><span>One idea per frame. Two elements is the norm; three is the maximum.</span></div>
+  <div class="spec"><span class="k">transparent overlays</span><span>Elements sit in the lower-left or upper-right ninth of the frame, clear of the speaker. They always have their own Paper or Ink surface; never bare text over footage.</span></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="shape">
+  <div class="section-head">
+    <h2>Shape and surface</h2>
+    <p class="muted">Radius encodes hierarchy: the bigger the container, the rounder the corner. Borders are 1px. One shadow exists.</p>
+  </div>
+  <div class="grid g4">
+    <div class="card" style="border-radius:6px"><div class="mono small muted">radius-control</div><div style="margin-top:6px">6px</div><div class="muted small">buttons, inputs, tabs, chips that aren't pills</div></div>
+    <div class="card" style="border-radius:10px"><div class="mono small muted">radius-card</div><div style="margin-top:6px">10px</div><div class="muted small">cards, terminals, tables, diffs</div></div>
+    <div class="card" style="border-radius:16px"><div class="mono small muted">radius-panel</div><div style="margin-top:6px">16px</div><div class="muted small">panels, frames, large media</div></div>
+    <div class="card" style="border-radius:999px"><div class="mono small muted">radius-pill</div><div style="margin-top:6px">full</div><div class="muted small">status chips, avatars, switches</div></div>
+  </div>
+  <div class="spec" style="margin-top:32px"><span class="k">border</span><span>1px <code>border</code>. Increase to <code>border-strong</code> only for interactive edges (inputs, outline buttons).</span></div>
+  <div class="spec"><span class="k">lift</span><span><code>0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.05)</code>. Removes the border. One per frame.</span></div>
+  <div class="spec"><span class="k">icons</span><span>Lucide, 1.5px stroke, 20 or 24px, always currentColor. Never filled, never colored, never as decoration.</span></div>
+  <div class="spec"><span class="k">imagery</span><span>Draw objects, diagrams and UI in the kit's monochrome line style. No stock photos, 3D assets, emoji or gradients.</span></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="components">
+  <div class="section-head">
+    <h2>Components</h2>
+    <p class="muted">A shadcn-shaped kit reduced to what a B-roll composition can plausibly need. Every component works in both modes without changes.</p>
+  </div>
+
+  <div class="grid g2">
+    <div class="demo">
+      <h4>Buttons</h4>
+      <button class="btn btn-primary">Confirm revision</button>
+      <button class="btn btn-outline">Save draft</button>
+      <button class="btn btn-ghost">Cancel</button>
+      <button class="btn btn-primary btn-sm">Small</button>
+      <button class="btn btn-primary btn-lg">Large</button>
+    </div>
+    <div class="demo">
+      <h4>Chips</h4>
+      <span class="chip chip-solid">Confirmed</span>
+      <span class="chip">Draft</span>
+      <span class="chip chip-muted">Generating</span>
+      <span class="chip"><span class="dot"></span> Live</span>
+      <span class="chip mono">v4.0.509</span>
+    </div>
+    <div class="demo col">
+      <h4>Input and keys</h4>
+      <input class="input" placeholder="Describe the animation">
+      <div style="display:flex;gap:6px;align-items:center" class="small muted"><kbd class="key">⌘</kbd><kbd class="key">K</kbd> opens the command palette</div>
+    </div>
+    <div class="demo col">
+      <h4>Tabs, switch, progress</h4>
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <div class="tabs" role="tablist"><button role="tab" aria-selected="true">Preview</button><button role="tab">Source</button><button role="tab">Assets</button></div>
+        <button class="switch" role="switch" aria-checked="true" aria-label="Transparent"></button>
+      </div>
+      <div class="progress"><span></span></div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:20px">
+    <div class="terminal">
+      <div><span class="dim">$</span> pnpm build</div>
+      <div class="dim">@sz-video/workflow-core  tsc</div>
+      <div class="dim">@sz-video/server         tsc</div>
+      <div class="dim">@sz-video/web            vite build</div>
+      <div class="ok">✓ 3 packages built in 4.1s</div>
+      <div><span class="dim">$</span> <span class="caret"></span></div>
+    </div>
+    <div class="diff">
+      <div> const cut = plan.clips</div>
+      <div class="del">-  .filter(c =&gt; c.score &gt; 0.5)</div>
+      <div class="add">+  .filter(c =&gt; c.selected)</div>
+      <div>   .map(toClipItem);</div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:20px">
+    <div class="card">
+      <table class="table">
+        <thead><tr><th>Placement</th><th>Type</th><th class="num">Frames</th><th style="text-align:right">State</th></tr></thead>
+        <tbody>
+          <tr><td>Pricing page</td><td>Website capture</td><td class="num">1824–2176</td><td style="text-align:right">Confirmed</td></tr>
+          <tr><td>Diff reveal</td><td>Remotion</td><td class="num">2400–2580</td><td style="text-align:right">Draft</td></tr>
+          <tr><td>Stat callout</td><td>Remotion</td><td class="num">3010–3100</td><td style="text-align:right">Draft</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:14px">
+      <div class="bubble"><div class="avatar user"></div><div class="body">Make the chart show the last 30 days only.</div></div>
+      <div class="bubble"><div class="avatar"></div><div class="body">Done. I filtered the series and kept the y-axis fixed so the shape stays comparable.</div></div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:20px">
+    <div class="card metric"><div class="n">2.4×</div><div class="l">faster first cut</div></div>
+    <div class="card"><div class="callout"><div style="font-weight:500">Confirmed revision</div><div class="muted small">The one Premiere receives. A newer draft never replaces it until you confirm.</div></div></div>
+    <div class="card" style="display:flex;align-items:center;justify-content:center"><span class="tooltip">Frames locked while generating</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="motion">
+  <div class="section-head">
+    <h2>Motion</h2>
+    <p class="muted">Choose the camera, pacing and transitions that best tell the story. The timings below are examples. Use springs, overshoot, rotation, loops or parallax where they help explain the action.</p>
+  </div>
+
+  <div class="motion-stage" id="motionStage">
+    <div style="display:flex;gap:12px">
+      <span class="item chip chip-solid">Analyze</span>
+      <span class="item chip">Cut</span>
+      <span class="item chip">Export</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:12px;align-items:center">
+    <button class="btn btn-outline btn-sm" id="replay">Replay entrance</button>
+    <span class="muted small">Fade + 8px rise, 12 frames each, 2 to 3 frames stagger.</span>
+  </div>
+
+  <div class="spec" style="margin-top:32px"><span class="k">fast · 6f (200ms)</span><span>Chip state, caret, hover echoes.</span></div>
+  <div class="spec"><span class="k">base · 12f (400ms)</span><span>Element entrance, card lift, tab move.</span></div>
+  <div class="spec"><span class="k">slow · 18f (600ms)</span><span>Whole-frame transitions, counters settling, progress fills.</span></div>
+  <div class="spec"><span class="k">easing</span><span>Try an ease-out for entrances, a spring for impacts or linear motion for steady flow.</span></div>
+  <div class="spec"><span class="k">stagger</span><span>Try 2 to 3 frames between related elements, or reveal them together.</span></div>
+  <div class="spec"><span class="k">exit</span><span>Choose a cut, fade or movement that leads into the next idea.</span></div>
+  <div class="spec"><span class="k">hold</span><span>Align reveals, transitions and holds to the timed subtitle lines. Keep later ideas for their spoken beats; the final state has no percentage-based deadline.</span></div>
+
+  <div class="dd" style="margin-top:32px">
+    <div class="card"><h4>Do</h4><ul class="muted small">
+      <li>Show cause and effect. A counter can rise as each payment arrives.</li>
+      <li>Type text in mono with a caret when the point is a command.</li>
+      <li>Let a hairline draw from left to right to connect a label to its subject.</li>
+    </ul></div>
+    <div class="card"><h4>Don't</h4><ul class="muted small">
+      <li>Let secondary motion distract from the outcome.</li>
+      <li>Move important details behind the speaker.</li>
+      <li>Repeat the narration in labels when the animation already shows the action.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="frames">
+  <div class="section-head">
+    <h2>Sample frames</h2>
+    <p class="muted">Final states of five common B-roll shots at 1920×1080. These are what a correctly prompted Remotion composition should land on.</p>
+  </div>
+
+  <div class="grid g2">
+    <div class="frame-wrap"><div class="frame" data-bg="paper">
+      <div class="stage" style="justify-content:flex-end">
+        <div class="mono" style="font-size:200px;letter-spacing:-.03em;line-height:1;color:#000;font-variant-numeric:tabular-nums">2.4×</div>
+        <div style="font-size:44px;color:#7C7B76;margin-top:24px">faster to a first cut</div>
+      </div>
+    </div><span class="cap">Metric, Paper</span></div>
+
+    <div class="frame-wrap"><div class="frame" data-bg="ink">
+      <div class="stage" style="justify-content:center">
+        <div style="background:#000;border:1px solid #262523;border-radius:24px;padding:48px 56px;font-family:var(--font-mono);font-size:34px;line-height:1.6;color:#F2F1ED">
+          <div><span style="color:#7C7B76">$</span> sz cut ./raw --script talk.md</div>
+          <div style="color:#7C7B76">transcribing 3 clips</div>
+          <div style="color:#7C7B76">forming lines</div>
+          <div style="color:#C8C7C0">✓ sequence written to workflow/</div>
+          <div><span style="color:#7C7B76">$</span> <span class="caret" style="width:16px"></span></div>
+        </div>
+      </div>
+    </div><span class="cap">Terminal, Ink</span></div>
+
+    <div class="frame-wrap"><div class="frame" data-bg="paper">
+      <div class="stage">
+        <div style="font-size:88px;letter-spacing:-.03em;line-height:1.02;font-weight:300;color:#000;max-width:14ch">Two ways to say the same line.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:auto">
+          <div style="background:#fff;border:1px solid #DDDCD6;border-radius:24px;padding:40px;font-size:32px;line-height:1.4;color:#000"><div style="color:#7C7B76;font-size:26px;margin-bottom:12px">Take 1</div>So we built a tool that, um, cuts the video for you.</div>
+          <div style="background:#000;border-radius:24px;padding:40px;font-size:32px;line-height:1.4;color:#F2F1ED"><div style="color:#A5A49E;font-size:26px;margin-bottom:12px">Take 3</div>So we built a tool that cuts the video for you.</div>
+        </div>
+      </div>
+    </div><span class="cap">Comparison, Paper, inverted card as emphasis</span></div>
+
+    <div class="frame-wrap"><div class="frame" data-bg="footage">
+      <div class="stage" style="justify-content:flex-end;align-items:flex-start">
+        <div style="background:#F2F1ED;border-radius:24px;padding:36px 44px;color:#000;max-width:760px;box-shadow:0 2px 4px rgba(0,0,0,.2), 0 16px 48px rgba(0,0,0,.25)">
+          <div style="font-size:26px;color:#7C7B76">Placement 3 of 5</div>
+          <div style="font-size:40px;line-height:1.25;margin-top:10px;letter-spacing:-.01em">Every placement must be confirmed before Premiere publication.</div>
+        </div>
+      </div>
+    </div><span class="cap">Transparent overlay on A-roll, lower-left ninth, Paper surface</span></div>
+
+    <div class="frame-wrap"><div class="frame" data-bg="ink">
+      <div class="stage" style="justify-content:center">
+        <div style="display:flex;align-items:center;gap:0">
+          <div style="font-size:36px;color:#F2F1ED;padding:28px 40px;border:1px solid #3E3D3A;border-radius:20px">Transcribe</div>
+          <div style="width:96px;height:1px;background:#5B5A56"></div>
+          <div style="font-size:36px;color:#F2F1ED;padding:28px 40px;border:1px solid #3E3D3A;border-radius:20px">Form lines</div>
+          <div style="width:96px;height:1px;background:#5B5A56"></div>
+          <div style="font-size:36px;color:#000;background:#F2F1ED;padding:28px 40px;border-radius:20px">Sequence edit</div>
+          <div style="width:96px;height:1px;background:#5B5A56"></div>
+          <div style="font-size:36px;color:#7C7B76;padding:28px 40px;border:1px solid #262523;border-radius:20px">Export</div>
+        </div>
+      </div>
+    </div><span class="cap">Process, Ink, current step inverted</span></div>
+
+    <div class="frame-wrap"><div class="frame" data-bg="paper">
+      <div class="stage" style="justify-content:center">
+        <div style="background:#fff;border:1px solid #DDDCD6;border-radius:24px;overflow:hidden;font-family:var(--font-mono);font-size:32px;line-height:1.7">
+          <div style="padding:8px 40px;color:#000"> const cut = plan.clips</div>
+          <div style="padding:8px 40px;background:#ECEBE6;color:#7C7B76;text-decoration:line-through">-  .filter(c =&gt; c.score &gt; 0.5)</div>
+          <div style="padding:8px 40px;background:#000;color:#F2F1ED">+  .filter(c =&gt; c.selected)</div>
+          <div style="padding:8px 40px;color:#000">   .map(toClipItem);</div>
+        </div>
+      </div>
+    </div><span class="cap">Diff, Paper</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="writing">
+  <div class="section-head">
+    <h2>Writing</h2>
+    <p class="muted">Words on screen are for understanding, not decoration. The viewer already reads the spoken line in the subtitles, so on-screen copy never restates, paraphrases or summarizes it. Most shots need no words beyond a label or a number.</p>
+  </div>
+  <div class="spec"><span class="k">case</span><span>Sentence case everywhere. No title case, no all caps.</span></div>
+  <div class="spec"><span class="k">length</span><span>Display: 6 words per line, 3 lines. Body on stage: 20 words. Chips: 2 words.</span></div>
+  <div class="spec"><span class="k">voice</span><span>Active, present, plain verbs. "Confirm revision", not "Submit". The same word for the same thing across the whole video.</span></div>
+  <div class="spec"><span class="k">numbers</span><span>Digits, not words. Units attached (2.4×, 12 files, 04:12). Tabular mono.</span></div>
+  <div class="spec"><span class="k">punctuation</span><span>Periods on full sentences, none on fragments. No exclamation marks, no arrows, no middle dots as separators, no em dashes.</span></div>
+  <div class="spec"><span class="k">relation to speech</span><span>Screen text adds what speech can't: the number, the command, the before and after. If the speaker already said it, show something else.</span></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="remotion">
+  <div class="section-head">
+    <h2>Remotion rules</h2>
+    <p class="muted">What the generation prompt will encode once this kit is adopted. These are constraints the server already enforces plus the ones this system adds.</p>
+  </div>
+  <div class="spec"><span class="k">already enforced</span><span>Export <code>BRollComposition</code>. React and remotion imports only. No audio. No <code>http(s)://</code> anywhere in source. Assets are localized into <code>material/</code> and read with <code>staticFile()</code>.</span></div>
+  <div class="spec"><span class="k">fonts</span><span>Geist Sans and Geist Mono woff2 shipped in <code>material/fonts/</code> and registered with <code>@font-face</code> via <code>staticFile()</code>. System fallback: Inter, system-ui, ui-monospace. No Google Fonts loader.</span></div>
+  <div class="spec"><span class="k">tokens</span><span>A <code>tokens</code> constant with the hex, sizes, radii, and frame durations above is injected into every prompt. The AI references tokens by name; raw hex outside the ramp is a validation error.</span></div>
+  <div class="spec"><span class="k">mode</span><span>Opaque compositions choose Paper or Ink as the background. Transparent compositions place elements on a Paper or Ink surface, never bare over footage.</span></div>
+  <div class="spec"><span class="k">timing</span><span>Drive motion from the composition frame. Align the story with the supplied timed lines.</span></div>
+  <div class="spec"><span class="k">forbidden</span><span>Gradients, box-shadow other than <code>lift</code>, CSS animations or transitions, emoji, any color outside the token set, text below 22px.</span></div>
+  <div class="spec"><span class="k">checklist the model answers</span><span>What is the one thing this shot shows? Can viewers see what changed and why? Is every color a token? Is every number mono? Does it read in 1.5 seconds?</span></div>
+</section>
+
+</main>
+
+<script>
+  const root = document.documentElement;
+  const sw = document.getElementById('modeSwitch');
+  sw.addEventListener('click', () => {
+    const ink = root.dataset.mode !== 'ink';
+    root.dataset.mode = ink ? 'ink' : 'paper';
+    sw.setAttribute('aria-checked', String(ink));
+  });
+  const stage = document.getElementById('motionStage');
+  const play = () => { stage.classList.remove('play'); void stage.offsetWidth; stage.classList.add('play'); };
+  document.getElementById('replay').addEventListener('click', play);
+  new IntersectionObserver((entries) => { if (entries.some(e => e.isIntersecting)) play(); }, { threshold: .6 }).observe(stage);
+  // Scale 1920x1080 stages into their frames.
+  const fit = () => document.querySelectorAll('.frame .stage').forEach((s) => { s.style.transform = `scale(${s.parentElement.clientWidth / 1920})`; });
+  fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>
