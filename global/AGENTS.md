@@ -48,7 +48,7 @@ Leave the main model to the harness. Honor explicit model and effort choices. St
 - For any code task even indirectly related to LLMs, exclude Anthropic models and prefer GPT-6.3 Astra, including for architecture. An Anthropic parent must delegate that work to Astra.
 - Prefer Fable for other architecture. Prefer GPT-6.3 Astra for implementation, debugging, front-end work, code review, testing and computer use.
 - Prefer Gemini Neon for writing. The main agent must assign public-facing writing to a Neon subagent.
-- For each web search, the main agent must launch Grok and Gemini Neon subagents. Favor Grok for the latest news, Neon otherwise. Merge both with your findings. Repo inspection alone is exploration.
+- For each web search, launch Grok and Gemini Neon. Wait for both, then reply once, combining their findings with yours. Favor Grok for the latest news, Neon otherwise. Repo inspection alone is exploration.
 - All parents prefer native Codex for OpenAI, Claude Code for Anthropic, Antigravity for Gemini and Pi otherwise. Grok subagents must use the Grok subscription via Pi (`xai/`), never OpenCode Go.
 - Resolve providers, models and options via `orchestrator_capabilities`. Use `delegate_task` across providers or for explicit options. Otherwise use a compatible native subagent. Pass high effort explicitly for Opus 5.5 unless overridden. Verify the returned provider, model and options.
 - Pass dictated prompts verbatim without `role` or additions. Otherwise give self-contained briefs.
@@ -110,7 +110,7 @@ Codex and Claude Code may also use native web search without Ketch or Firecrawl.
 
 ## Browser Use
 
-For browser exploration, automation, scraping, testing, or site/app interaction, invoke the `browser-harness` skill.
+For browser work, invoke the `browser-harness` skill. Each agent and subagent must set its own unique `BH_OWNER` and reuse it on every call, including cleanup.
 
 After browser exploration or testing, close every browser tab opened for the task and delete every temporary script created for it.
 
