@@ -14,4 +14,4 @@ The user spotted a small bug or wants a small feature and has already decided it
 
 3. **Restart.** Stop the running app and start it again with the project's own launch commands: `stop.py` then `start.py` when they exist, otherwise the restart path the project documents (a project skill, `README.md`, package scripts, a service manager). Done when the new process is up and answers its health check, port, or main screen, showing the change live. If the project has no launch command, say so; the commit stays pushed.
 
-Report in a few lines: what changed, the commit hash and branch, and how you confirmed the restarted app runs.
+In T3 Code, settle silently once all steps pass. Elsewhere report the change, hash, branch, and restart check.
